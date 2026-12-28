@@ -31,15 +31,15 @@ Map<String, dynamic> appointment(String id, String status) => {
 };
 
 const _moodStatus = {
-  'current_status': 'Mainly Anxious',
-  'composite_status': 'Mainly Anxious',
-  'emotion_message': 'You have been carrying a lot lately. Be gentle with yourself today.',
+  'current_status': 'Mainly Low',
+  'composite_status': 'Mainly Low',
+  'emotion_message': 'Take it easy today and give yourself a few breaks.',
   'active_days_count': 128,
   'journal_streak': 12,
   'has_crisis': false,
   'recent_history': [
-    {'month': 'DEC', 'day': '27', 'title': 'A long day at the hospital with mum', 'mood': 'ANXIOUS'},
-    {'month': 'DEC', 'day': '26', 'title': 'Quiet morning', 'mood': 'HAPPY'},
+    {'month': 'DEC', 'day': '27', 'title': 'A long day at the hospital with mum', 'mood': 'ANXIETY'},
+    {'month': 'DEC', 'day': '26', 'title': 'Quiet morning', 'mood': 'DEPRESSION'},
     {'month': 'DEC', 'day': '25', 'title': 'Family visit', 'mood': 'NORMAL'},
   ],
 };
@@ -48,7 +48,7 @@ Map<String, dynamic> _entry(int i) => {
   'entry_id': 'e$i',
   'title': i.isEven ? 'A long day at the hospital with mum' : 'Quiet morning',
   'content': '$longText $longText',
-  'user_mood': ['Happy', 'Sad', 'Normal', 'Anxiety'][i % 4],
+  'user_mood': ['Normal', 'Depression', 'Stress', 'Anxiety'][i % 4],
   'ai_mood': 'Sad',
   'is_mismatch': i == 1,
   'entry_date': '2026-12-${20 + i}T09:00:00',

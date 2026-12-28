@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile_app/core/localization/server_text.dart';
 import 'package:mobile_app/core/widgets/responsive.dart';
 
 class MedicineCard extends StatelessWidget {
@@ -99,7 +100,7 @@ class MedicineCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              type,
+                              serverText(context, type),
                               style: const TextStyle(
                                 fontSize: 18,
                                 color: Color(0xFF434655),

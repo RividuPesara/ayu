@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:mobile_app/core/theme/app_typography.dart';
 import 'package:mobile_app/Companion/sharingPrivacyScreen.dart';
+import 'package:mobile_app/core/localization/app_localizations.dart';
 import 'package:mobile_app/core/widgets/responsive.dart';
 
 class InvitationSentScreen extends StatelessWidget {
@@ -40,8 +42,8 @@ class InvitationSentScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Text(
-                      'Companion',
+                  Text(
+                    context.t('comp.title'),
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w600,
@@ -92,8 +94,8 @@ class InvitationSentScreen extends StatelessWidget {
                         color: const Color(0xFFF6C791),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Text(
-                        'SENT',
+                    child: Text(
+                      context.t('compSent.sent'),
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
@@ -131,8 +133,8 @@ class InvitationSentScreen extends StatelessWidget {
   
               SizedBox(height: fitHeight(context, 44)),
   
-              const Text(
-                'Invitation Sent!',
+            Text(
+              context.t('compSent.title'),
                 style: TextStyle(
                   fontSize: 34,
                   fontWeight: FontWeight.w800,
@@ -148,14 +150,14 @@ class InvitationSentScreen extends StatelessWidget {
                 child: RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       height: 1.45,
                       fontWeight: FontWeight.w500,
                       color: Color(0xFF5C4B43),
-                    ),
+                    ).merge(context.isSinhala ? urbanist() : null),
                     children: [
-                      const TextSpan(text: "We've sent a magic link to\n"),
+                    TextSpan(text: context.t('compSent.body1')),
                       TextSpan(
                         text: email,
                         style: const TextStyle(
@@ -163,9 +165,9 @@ class InvitationSentScreen extends StatelessWidget {
                           fontWeight: FontWeight.w900,
                         ),
                       ),
-                      const TextSpan(
+                    TextSpan(
                         text:
-                            ". Once they\naccept, you'll be connected in the\nSanctuary.",
+                          context.t('compSent.body2'),
                       ),
                     ],
                   ),
@@ -208,8 +210,8 @@ class InvitationSentScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'PENDING PARTNER',
+                          Text(
+                            context.t('compSent.pending'),
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w900,
@@ -241,8 +243,8 @@ class InvitationSentScreen extends StatelessWidget {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(18),
                         ),
-                        child: const Text(
-                          'AWAITING',
+                      child: Text(
+                        context.t('comp.awaiting'),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
@@ -280,8 +282,8 @@ class InvitationSentScreen extends StatelessWidget {
                         ),
                       );
                     },
-                    child: const Text(
-                      'Continue →',
+                  child: Text(
+                    context.t('compSent.continue'),
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
