@@ -5,6 +5,7 @@ import 'package:mobile_app/Mood Journal/journalEntryScreen.dart';
 import 'package:mobile_app/Mood Journal/mood_journal_service.dart';
 import 'package:mobile_app/Mood Journal/pastJournalEntries.dart';
 import 'package:mobile_app/companion-dashboard/companion_service.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class MoodStatusScreen extends StatefulWidget {
   const MoodStatusScreen({super.key, this.isReadOnly = false});
@@ -121,6 +122,7 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
         : (stats?.recentHistory ?? const <MoodHistoryItem>[]);
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: bgYellow,
       body: SizedBox.expand(
         child: Stack(
@@ -146,7 +148,10 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
               bottom: -80,
               child: ClipPath(
                 clipper: TopArcClipper(),
-                child: Container(height: 650, color: whiteSection),
+                child: Container(
+                  height: 80 + fitHeight(context, 570),
+                  color: whiteSection,
+                ),
               ),
             ),
             SafeArea(
@@ -198,7 +203,7 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 100),
+                    SizedBox(height: fitHeight(context, 100)),
                     Center(
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -209,14 +214,16 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
                           color: _statusChipColor(_displayStatus),
                           borderRadius: BorderRadius.circular(24),
                         ),
-                        child: Text(
-                          statusText,
-                          style: const TextStyle(
-                            fontSize: 32,
-                            fontFamily: 'Urbanist',
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 2,
-                            color: Colors.black87,
+                        child: ShrinkToFit(
+                          child: Text(
+                            statusText,
+                            style: TextStyle(
+                              fontSize: fitHeight(context, 32, min: 0.7),
+                              fontFamily: 'Urbanist',
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 2,
+                              color: Colors.black87,
+                            ),
                           ),
                         ),
                       ),
@@ -226,15 +233,15 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
                       child: Text(
                         _error ?? detailText,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 27,
+                        style: TextStyle(
+                          fontSize: fitHeight(context, 27, min: 0.7),
                           height: 1.25,
                           fontWeight: FontWeight.w600,
                           color: Colors.black87,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 62),
+                    SizedBox(height: fitHeight(context, 62)),
                     // plus button
                     if (!widget.isReadOnly)
                       Center(
@@ -265,8 +272,8 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
                             },
                             borderRadius: BorderRadius.circular(30),
                             child: Ink(
-                              width: 70,
-                              height: 70,
+                              width: fitHeight(context, 70, min: 0.7),
+                              height: fitHeight(context, 70, min: 0.7),
                               decoration: BoxDecoration(
                                 color: brown,
                                 shape: BoxShape.circle,
@@ -287,6 +294,9 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
                           ),
                         ),
                       ),
+                    // stands in for the add button so the title clears the curve
+                    if (widget.isReadOnly)
+                      SizedBox(height: fitHeight(context, 70, min: 0.7)),
                     const SizedBox(height: 26),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -334,7 +344,7 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 32),
+                    SizedBox(height: fitHeight(context, 32)),
                     Expanded(
                       child: widget.isReadOnly
                           ? const SizedBox.shrink()
@@ -479,28 +489,31 @@ class MoodHistoryCard extends StatelessWidget {
               color: const Color(0xFFF7F4F2),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  month,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1,
-                    color: Color(0xFFA49C96),
+            child: ShrinkToFit(
+              alignment: Alignment.center,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    month,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1,
+                      color: Color(0xFFA49C96),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  day,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF5A4A41),
+                  const SizedBox(height: 3),
+                  Text(
+                    day,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF5A4A41),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(width: 14),

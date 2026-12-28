@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_app/video_recommendations_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class DailyRecommendationsScreen extends StatefulWidget {
   const DailyRecommendationsScreen({super.key});
@@ -129,13 +130,17 @@ class _DailyRecommendationsScreenState
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Text(
-                    'Daily Recommendations',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF4B3425),
+                  Flexible(
+                    child: ShrinkToFit(
+                    child: const Text(
+                      'Daily Recommendations',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF4B3425),
+                      ),
                     ),
+                  ),
                   ),
                 ],
               ),

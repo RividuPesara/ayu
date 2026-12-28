@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'articleRead.dart';
 import 'article_service.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class ArticleScreen extends StatefulWidget {
   const ArticleScreen({super.key});
@@ -185,21 +186,23 @@ class _ArticleScreenState extends State<ArticleScreen> {
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  categoryItem(
-                      Icons.spa, "Stress", Color(0xff926448), "Stress", 32, 22, Color(0xff6D6661)),
-                  const SizedBox(width: 15),
-                  categoryItem(
-                      Icons.favorite, "Health", Color(0xffFA834C), "Health", 32, 22, Color(0xff6D6661)),
-                  const SizedBox(width: 15),
-                  categoryItem(
-                      Icons.star, "Status", Color(0xffFBCD5C), "Status", 32, 22, Color(0xff6D6661)),
-                  const SizedBox(width: 15),
-                  categoryItem(
-                      Icons.school, "Edu", Color(0xffBCA290), "Edu", 32, 22, Color(0xff6D6661)),
-                ],
+              child: ShrinkToFit(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    categoryItem(
+                        Icons.spa, "Stress", Color(0xff926448), "Stress", 32, 22, Color(0xff6D6661)),
+                    const SizedBox(width: 15),
+                    categoryItem(
+                        Icons.favorite, "Health", Color(0xffFA834C), "Health", 32, 22, Color(0xff6D6661)),
+                    const SizedBox(width: 15),
+                    categoryItem(
+                        Icons.star, "Status", Color(0xffFBCD5C), "Status", 32, 22, Color(0xff6D6661)),
+                    const SizedBox(width: 15),
+                    categoryItem(
+                        Icons.school, "Edu", Color(0xffBCA290), "Edu", 32, 22, Color(0xff6D6661)),
+                  ],
+                ),
               ),
             ),
 
@@ -252,9 +255,11 @@ class _ArticleScreenState extends State<ArticleScreen> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: articles.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
-                      childAspectRatio: .85,
+                      // thumbnail and gaps, plus two lines of title
+                      mainAxisExtent:
+                          177 + MediaQuery.textScalerOf(context).scale(18) * 3,
                       crossAxisSpacing: 15,
                       mainAxisSpacing: 15,
                     ),

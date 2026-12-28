@@ -15,7 +15,11 @@ class TakenView extends StatelessWidget {
     const brown = Color(0xFF4B3425);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 100),
+      padding: EdgeInsets.only(
+        left: 18,
+        right: 18,
+        bottom: MediaQuery.paddingOf(context).bottom + 40,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -7,6 +7,7 @@ import 'notification_helper.dart';
 import 'notification_model.dart';
 import 'notification_navigator.dart';
 import 'notification_service.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class Notifications extends StatefulWidget {
   const Notifications({super.key});
@@ -157,31 +158,41 @@ class _NotificationsState extends State<Notifications> {
 
               Row(
                 children: [
-                  const Text(
-                    "Notifications",
-                    style: TextStyle(
-                      fontSize: 35,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xff4B3425),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: ShrinkToFit(
+                            child: const Text(
+                              "Notifications",
+                              style: TextStyle(
+                                fontSize: 35,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xff4B3425),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        if (_unreadCount > 0)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: const Color(0xffFFD2C2),
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                            child: Text(
+                              "+$_unreadCount",
+                              style: const TextStyle(
+                                color: Color(0xffFE631B),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  if (_unreadCount > 0)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xffFFD2C2),
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      child: Text(
-                        "+$_unreadCount",
-                        style: const TextStyle(
-                          color: Color(0xffFE631B),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   if (_unreadCount > 0)
                     GestureDetector(
                       onTap: _markAllAsRead,

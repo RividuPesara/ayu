@@ -116,7 +116,7 @@ class AppointmentDetailScreen extends StatelessWidget {
 
               Container(
                 width: double.infinity,
-                height: 280,
+                constraints: const BoxConstraints(minHeight: 280),
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
                 decoration: BoxDecoration(
                   color: Colors.white,

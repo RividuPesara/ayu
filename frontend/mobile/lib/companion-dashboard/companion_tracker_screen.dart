@@ -191,44 +191,48 @@ class _CompanionTrackerScreenState extends State<CompanionTrackerScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: const Color(0xffF2F5EB),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Icon(
-                  item.type == 'Injection'
-                      ? Icons.vaccines_outlined
-                      : Icons.medication_outlined,
-                  color: const Color(0xff9BB068),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.name,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF4B3425),
-                      decoration: isTaken
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
-                    ),
+          Expanded(
+            child: Row(
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: const Color(0xffF2F5EB),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  Text(
-                    item.scheduledTime,
-                    style: const TextStyle(
-                        color: Color(0xFF9B8A7E), fontSize: 12),
+                  child: Icon(
+                    item.type == 'Injection'
+                        ? Icons.vaccines_outlined
+                        : Icons.medication_outlined,
+                    color: const Color(0xff9BB068),
                   ),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.name,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF4B3425),
+                          decoration: isTaken
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
+                        ),
+                      ),
+                      Text(
+                        item.scheduledTime,
+                        style: const TextStyle(
+                            color: Color(0xFF9B8A7E), fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           // Read-only status — no tap
           isTaken

@@ -16,6 +16,7 @@ import '../Notification/local_notification_scheduler.dart';
 import '../dashboard_cache.dart';
 import 'package:lottie/lottie.dart';
 import '../Chatbot/chatbotScreen.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 const List<Color> _missedCardColors = [
   Color(0xFF8A4C86),
@@ -457,7 +458,9 @@ class _TrackerScreenState extends State<TrackerScreen> {
 
     return Scaffold(
       backgroundColor: bgColor,
+      extendBody: true,
       body: SafeArea(
+        bottom: false,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: Column(
@@ -531,6 +534,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
                   height: 115,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
+                    clipBehavior: Clip.none,
                     itemCount: visibleDates.length,
                     separatorBuilder: (_, __) => const SizedBox(width: 10),
                     itemBuilder: (context, index) {
@@ -562,31 +566,36 @@ class _TrackerScreenState extends State<TrackerScreen> {
               ] else
                 const SizedBox(height: 26),
               if (_scheduleItems.isNotEmpty) ...[
-                Row(
-                  children: [
-                    FilterCategoryWidget(
-                      label: "All $allCount",
-                      selected: selectedFilter == 0,
-                      onTap: () => setState(() => selectedFilter = 0),
-                    ),
-                    const SizedBox(width: 9),
-                    FilterCategoryWidget(
-                      label: "Taken $takenCount",
-                      selected: selectedFilter == 1,
-                      onTap: () => setState(() => selectedFilter = 1),
-                    ),
-                    const SizedBox(width: 9),
-                    FilterCategoryWidget(
-                      label: "Missed $missedCount",
-                      selected: selectedFilter == 2,
-                      onTap: () => setState(() => selectedFilter = 2),
-                    ),
-                  ],
+                ShrinkToFit(
+                  child: Row(
+                    children: [
+                      FilterCategoryWidget(
+                        label: "All $allCount",
+                        selected: selectedFilter == 0,
+                        onTap: () => setState(() => selectedFilter = 0),
+                      ),
+                      const SizedBox(width: 9),
+                      FilterCategoryWidget(
+                        label: "Taken $takenCount",
+                        selected: selectedFilter == 1,
+                        onTap: () => setState(() => selectedFilter = 1),
+                      ),
+                      const SizedBox(width: 9),
+                      FilterCategoryWidget(
+                        label: "Missed $missedCount",
+                        selected: selectedFilter == 2,
+                        onTap: () => setState(() => selectedFilter = 2),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 28),
               ],
               Expanded(
-                child: _isLoading && _scheduleItems.isEmpty
+                // lists run past the page margin so card shadows are not cut off
+                child: BleedSides(
+                  margin: 18,
+                  child: _isLoading && _scheduleItems.isEmpty
                     ? const Center(
                   child: CircularProgressIndicator(
                     color: green,
@@ -610,7 +619,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
                       : _showAddMedicationDialog,
                 )
                     : ListView(
-                  padding: const EdgeInsets.only(bottom: 100),
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
                   children: [
                     const Text(
                       "TODAY'S SCHEDULE",
@@ -688,7 +697,9 @@ class _TrackerScreenState extends State<TrackerScreen> {
                         ),
                       );
                     }),
+                    const NavBarSpace(gap: 40),
                   ],
+                ),
                 ),
               ),
             ],
@@ -725,8 +736,9 @@ class _TrackerScreenState extends State<TrackerScreen> {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: SafeArea(
         top: false,
+        minimum: const EdgeInsets.only(bottom: 14),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Container(
             height: 68,
             decoration: BoxDecoration(

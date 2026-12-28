@@ -109,10 +109,10 @@ flutter:
     - assets/comingsoon.json
     - assets/not_found.png
 
-    - assets/faces/sad.png
+    - assets/faces/sad.svg
     - assets/faces/anxiety.png
-    - assets/faces/happy.png
-    - assets/faces/normal.png
+    - assets/faces/happy.svg
+    - assets/faces/normal.svg
 
     - assets/dashboard/chatbot.png
     - assets/dashboard/community_chat.png

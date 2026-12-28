@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -5,6 +7,7 @@ import 'package:mobile_app/core/auth/auth_service.dart';
 import 'package:mobile_app/Login%20Section/emailVerificationScreen.dart';
 import 'package:mobile_app/Login%20Section/loginScreen.dart';
 import 'package:mobile_app/Login%20Section/otpScreen.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -140,7 +143,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             child: Container(
               width: size.width,
               height: size.height * 0.66,
-              padding: const EdgeInsets.symmetric(horizontal: 46, vertical: 24),
+              padding: const EdgeInsets.symmetric(vertical: 24),
               decoration: const BoxDecoration(
                 color: Color(0xFFF7F4F2),
                 borderRadius: BorderRadius.only(
@@ -153,7 +156,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom,
+                  left: 46,
+                  right: 46,
+                  bottom: MediaQuery.of(context).viewInsets.bottom +
+                      math.max(0, MediaQuery.paddingOf(context).bottom - 24),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -274,31 +280,35 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     const SizedBox(height: 14),
 
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Text(
-                          "Already have an account? ",
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => LoginScreen(),
-                              ),
-                            );
-                          },
-                          child: Text(
-                            "Log In",
-                            style: GoogleFonts.urbanist(
-                              color: const Color(0xFF7152FF),
-                              fontWeight: FontWeight.bold,
+                    Center(
+                      child: ShrinkToFit(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text(
+                              "Already have an account? ",
+                              style: TextStyle(fontWeight: FontWeight.bold),
                             ),
-                          ),
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => LoginScreen(),
+                                  ),
+                                );
+                              },
+                              child: Text(
+                                "Log In",
+                                style: GoogleFonts.urbanist(
+                                  color: const Color(0xFF7152FF),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ],
                 ),

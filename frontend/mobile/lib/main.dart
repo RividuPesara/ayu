@@ -12,6 +12,7 @@ import 'package:mobile_app/core/network/backend_connector.dart';
 import 'package:mobile_app/splashScreen.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 final RouteObserver<ModalRoute<void>> routeObserver =
     RouteObserver<ModalRoute<void>>();
@@ -139,6 +140,10 @@ class MyApp extends StatelessWidget {
         fontFamily: 'Urbanist',
       ),
       navigatorObservers: [routeObserver],
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: maxTextScale,
+        child: child!,
+      ),
       home: SplashScreen(),
     );
   }

@@ -11,7 +11,11 @@ class EmptyMedicationView extends StatelessWidget {
     const green = Color(0xFFA8BA78);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 100),
+      padding: EdgeInsets.only(
+        left: 18,
+        right: 18,
+        bottom: MediaQuery.paddingOf(context).bottom + 40,
+      ),
       child: Column(
         children: [
           const SizedBox(height: 8),
