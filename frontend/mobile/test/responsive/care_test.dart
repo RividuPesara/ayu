@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile_app/core/localization/app_localizations.dart';
 import 'package:mobile_app/Connect%20Doctor/appointment_service.dart';
 import 'package:mobile_app/Connect%20Doctor/checkoutScreen.dart';
 import 'package:mobile_app/Connect%20Doctor/currentAppointments.dart';
@@ -58,12 +59,17 @@ void main() {
   );
   screen('tracker', () => const TrackerScreen());
   screen('tracker_companion', () => const TrackerScreen(isReadOnly: true));
-  for (final tab in ['Taken ', 'Missed ']) {
-    screen('tracker_${tab.trim().toLowerCase()}', () => const TrackerScreen(), act: (t) async {
-      await t.tap(find.textContaining(tab, skipOffstage: false).first, warnIfMissed: false);
+  for (final (name, key) in [('taken', 'filterTaken'), ('missed', 'filterMissed')]) {
+    screen('tracker_$name', () => const TrackerScreen(), act: (t) async {
+      await t.tap(find.textContaining(AppLocalizations.tr('tracker.$key', {'count': ''}), skipOffstage: false).first, warnIfMissed: false);
     });
   }
   screen('tracker_add', () => const TrackerScreen(), act: (t) async {
     await t.tap(find.byIcon(Icons.add).last, warnIfMissed: false);
+    await t.pump(const Duration(milliseconds: 400));
+    // the server rejects any type that is not the english word
+    final types = t.widget<DropdownButton<String>>(find.byType(DropdownButton<String>).last);
+    expect(types.value, 'Capsule');
+    expect(types.items!.map((i) => i.value), ['Capsule', 'Injection']);
   });
 }

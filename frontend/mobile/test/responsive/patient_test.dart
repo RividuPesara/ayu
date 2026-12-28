@@ -8,6 +8,7 @@ import 'package:mobile_app/editProfile.dart';
 import 'package:mobile_app/todoListScreen.dart';
 import 'package:mobile_app/videoRecommendations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile_app/core/localization/app_localizations.dart';
 
 import 'fixtures.dart';
 import 'harness.dart';
@@ -17,12 +18,12 @@ void main() {
     DashboardCache.instance
       ..isReady = true
       ..fullName = 'Kavindyamali Perera'
-      ..quote = 'Small deeds done are better than great ones planned.';
+      ..quoteKey = 'quote.buddhist.0';
     return const Dashboard();
   });
   screen('todo', () => const ToDoList());
   screen('todo_add', () => const ToDoList(), act: (t) async {
-    await t.tap(find.text('Add Task').first, warnIfMissed: false);
+    await t.tap(find.text(AppLocalizations.tr('todo.addTask')).first, warnIfMissed: false);
   });
   screen('profile', () => const EditProfileScreen());
   screen('videos', () => const DailyRecommendationsScreen());

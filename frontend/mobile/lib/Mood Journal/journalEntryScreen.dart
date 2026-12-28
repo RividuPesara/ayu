@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_app/Mood Journal/mood_journal_service.dart';
+import 'package:mobile_app/core/theme/app_typography.dart';
+import 'package:mobile_app/core/localization/app_localizations.dart';
 import 'package:mobile_app/core/widgets/responsive.dart';
 
 class NewJournalEntryPage extends StatefulWidget {
@@ -141,7 +143,7 @@ class _NewJournalEntryPageState extends State<NewJournalEntryPage> {
 
     if (title.isEmpty || content.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill in both title and entry')),
+        SnackBar(content: Text(context.t('journal.errFields'))),
       );
       return;
     }
@@ -326,11 +328,12 @@ class _NewJournalEntryPageState extends State<NewJournalEntryPage> {
                     ),
                     const SizedBox(width: 15),
                     Flexible(
-                      child: const Text(
-                        "New Journal Entry",
+                      child: Text(
+                        context.t('journal.newEntry'),
                         style: TextStyle(
                           fontSize: 25,
                           fontFamily: 'Urbanist',
+                        fontFamilyFallback: AppTypography.familyFallback,
                           fontWeight: FontWeight.w700,
                           color: brown,
                         ),
@@ -341,11 +344,12 @@ class _NewJournalEntryPageState extends State<NewJournalEntryPage> {
 
                 const SizedBox(height: 38),
 
-                const Text(
-                  "Journal Title",
+                Text(
+                  context.t('journal.titleLabel'),
                   style: TextStyle(
                     fontSize: 17,
                     fontFamily: 'Urbanist',
+                    fontFamilyFallback: AppTypography.familyFallback,
                     fontWeight: FontWeight.w600,
                     color: brown,
                   ),
@@ -380,16 +384,18 @@ class _NewJournalEntryPageState extends State<NewJournalEntryPage> {
                           style: const TextStyle(
                             fontSize: 19,
                             fontFamily: 'Urbanist',
+                            fontFamilyFallback: AppTypography.familyFallback,
                             fontWeight: FontWeight.w600,
                             color: Color(0xA31F160F),
                           ),
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             border: InputBorder.none,
                             isCollapsed: true,
-                            hintText: "Feeling Bad Again",
+                            hintText: context.t('journal.titleHint'),
                             hintStyle: TextStyle(
                               fontSize: 18,
                               fontFamily: 'Urbanist',
+                              fontFamilyFallback: AppTypography.familyFallback,
                               fontWeight: FontWeight.w600,
                               color: Color(0xFF6E625D),
                             ),
@@ -403,11 +409,12 @@ class _NewJournalEntryPageState extends State<NewJournalEntryPage> {
 
                 const SizedBox(height: 24),
 
-                const Text(
-                  "Select Your Emotion",
+                Text(
+                  context.t('journal.selectEmotion'),
                   style: TextStyle(
                     fontSize: 17,
                     fontFamily: 'Urbanist',
+                    fontFamilyFallback: AppTypography.familyFallback,
                     fontWeight: FontWeight.w600,
                     color: brown,
                   ),
@@ -436,10 +443,11 @@ class _NewJournalEntryPageState extends State<NewJournalEntryPage> {
 
                 const SizedBox(height: 24),
 
-                const Text(
-                  "Write Your Entry",
+                Text(
+                  context.t('journal.writeEntry'),
                   style: TextStyle(
                     fontFamily: 'Urbanist',
+                    fontFamilyFallback: AppTypography.familyFallback,
                     fontWeight: FontWeight.w600,
                     fontSize: 17,
                     color: brown,
@@ -473,11 +481,11 @@ class _NewJournalEntryPageState extends State<NewJournalEntryPage> {
                             color: Color(0xFF4B3425),
                             fontWeight: FontWeight.w500,
                           ),
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             border: InputBorder.none,
                             counterText: "",
                             hintText:
-                                "I had a bad day today, at\nschool... It’s fine I guess...",
+                                context.t('journal.entryHint'),
                             hintStyle: TextStyle(
                               fontSize: 28,
                               height: 1.35,
@@ -516,19 +524,23 @@ class _NewJournalEntryPageState extends State<NewJournalEntryPage> {
                             onTap: _redo,
                             enabled: _redoStack.isNotEmpty,
                           ),
-                          const Spacer(),
-                          TextButton.icon(
-                            onPressed: _pickPhoto,
-                            style: TextButton.styleFrom(foregroundColor: brown),
-                            icon: const Icon(
-                              Icons.camera_alt_outlined,
-                              size: 18,
-                            ),
-                            label: const Text(
-                              "Add Photo",
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
+                          Expanded(
+                            child: ShrinkToFit(
+                              alignment: Alignment.centerRight,
+                              child: TextButton.icon(
+                                onPressed: _pickPhoto,
+                                style: TextButton.styleFrom(foregroundColor: brown),
+                                icon: const Icon(
+                                  Icons.camera_alt_outlined,
+                                  size: 18,
+                                ),
+                                label: Text(
+                                  context.t('journal.addPhoto'),
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -560,11 +572,11 @@ class _NewJournalEntryPageState extends State<NewJournalEntryPage> {
                         borderRadius: BorderRadius.circular(26),
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          "Create Journal",
+                          context.t('journal.create'),
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,

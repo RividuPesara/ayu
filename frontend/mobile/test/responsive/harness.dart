@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/src/google_fonts_base.dart' as gf;
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:mobile_app/core/localization/app_locale.dart';
 import 'package:mobile_app/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -210,9 +211,14 @@ void screen(
 
   setUpAll(_setUp);
 
-  for (final phone in phones) {
-    testWidgets('$name ${phone.name}', (tester) async {
+  for (final (phone, locale) in [
+    for (final locale in AppLocales.supported)
+      for (final phone in phones) (phone, locale),
+  ]) {
+    final shot = '${phone.name}${locale == AppLocales.english ? '' : '-${locale.languageCode}'}';
+    testWidgets('$name $shot', (tester) async {
       SharedPreferences.setMockInitialValues({'ayu_notifications_cache': notificationsCache()});
+      await tester.runAsync(() => LocaleController.instance.setLocale(locale));
       _auth.currentUser = signedIn ? _FakeUser(_auth) : null;
 
       tester.view
@@ -238,13 +244,20 @@ void screen(
         await tester.pumpWidget(
           Builder(
             builder: (context) {
-              final material = app.build(context) as MaterialApp;
-              return MaterialApp(
+              final scope = app.build(context) as LocaleScope;
+              final material = (scope.child as AnimatedBuilder).builder(context, null) as MaterialApp;
+              return LocaleScope(
+                controller: LocaleController.instance,
+                child: MaterialApp(
+                locale: locale,
+                supportedLocales: material.supportedLocales,
+                localizationsDelegates: material.localizationsDelegates,
                 debugShowCheckedModeBanner: false,
                 theme: material.theme,
                 builder: material.builder,
                 navigatorObservers: [routeObserver],
                 home: build(),
+                ),
               );
             },
           ),
@@ -255,7 +268,7 @@ void screen(
           await settle(tester);
         }
         if (phone.keyboard == 0) problems.addAll(_unreachableText(phone));
-        if (_shots != null) await _shoot(tester, _shots!, '$name/${phone.name}');
+        if (_shots != null) await _shoot(tester, _shots!, '$name/$shot');
 
         if (scroll) {
           final verticals = find.byWidgetPredicate(
@@ -276,7 +289,7 @@ void screen(
           }
           if (moved && _shots != null) {
             await settle(tester);
-            await _shoot(tester, _shots!, '$name/${phone.name}-end');
+            await _shoot(tester, _shots!, '$name/$shot-end');
           }
         }
         if (scroll && phone.keyboard == 0) problems.addAll(_behindButtons(phone));
@@ -306,7 +319,7 @@ void screen(
 
       if (_report != null) {
         for (final p in problems) {
-          File(_report!).writeAsStringSync('$name\t${phone.name}\t$p\n', mode: FileMode.append);
+          File(_report!).writeAsStringSync('$name\t$shot\t$p\n', mode: FileMode.append);
         }
       }
       expect(problems, isEmpty);

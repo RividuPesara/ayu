@@ -7,6 +7,7 @@ import 'notification_helper.dart';
 import 'notification_model.dart';
 import 'notification_navigator.dart';
 import 'notification_service.dart';
+import 'package:mobile_app/core/localization/app_localizations.dart';
 import 'package:mobile_app/core/widgets/responsive.dart';
 
 class Notifications extends StatefulWidget {
@@ -163,8 +164,8 @@ class _NotificationsState extends State<Notifications> {
                       children: [
                         Flexible(
                           child: ShrinkToFit(
-                            child: const Text(
-                              "Notifications",
+                            child: Text(
+                              context.t('notif.title'),
                               style: TextStyle(
                                 fontSize: 35,
                                 fontWeight: FontWeight.bold,
@@ -196,12 +197,18 @@ class _NotificationsState extends State<Notifications> {
                   if (_unreadCount > 0)
                     GestureDetector(
                       onTap: _markAllAsRead,
-                      child: const Text(
-                        "Mark all read",
-                        style: TextStyle(
-                          color: Color(0xff4B3425),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.sizeOf(context).width * 0.35,
+                        ),
+                        child: Text(
+                          context.t('notif.markAllRead'),
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            color: Color(0xff4B3425),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -215,10 +222,10 @@ class _NotificationsState extends State<Notifications> {
                   child: Center(child: CircularProgressIndicator(color: Color(0xff4B3425))),
                 )
               else if (_notifications.isEmpty)
-                const Expanded(
+                Expanded(
                   child: Center(
                     child: Text(
-                      "No notifications yet",
+                      context.t('notif.none'),
                       style: TextStyle(color: Color(0xff706A66), fontSize: 16),
                     ),
                   ),
