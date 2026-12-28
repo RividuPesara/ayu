@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 import 'package:intl/intl.dart';
 import '../dashboard_cache.dart';
 import '../Notification/notification.dart';
@@ -13,6 +14,7 @@ import '../Connect Doctor/mySessions.dart';
 import '../todoListScreen.dart';
 import '../Tracker/tracker_service.dart';
 import '../Todo List/task_service.dart';
+import 'package:mobile_app/core/localization/app_localizations.dart';
 
 class CompanionDashboard extends StatefulWidget {
   const CompanionDashboard({super.key});
@@ -29,7 +31,7 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
 
   String _companionName = '';
   String? _companionAvatar;
-  String _quote = '';
+  String _quoteKey = '';
 
   String _patientName = '';
   String? _patientAvatar;
@@ -77,7 +79,7 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
     setState(() {
       _companionName = profile.fullName;
       _companionAvatar = profile.avatarUrl;
-      _quote = CompanionDashboardService.pickDailyQuote();
+      _quoteKey = CompanionDashboardService.pickDailyQuoteKey();
       _patientName = status.patientName ?? '';
       _patientAvatar = status.patientAvatar;
       _privacy = privacy;
@@ -104,7 +106,7 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
     final cards = <Map<String, dynamic>>[];
     if (_privacy.moodJournal) {
       cards.add({
-        'title': 'Mood\nJournal',
+        'titleKey': 'compDash.card.mood',
         'image': 'assets/dashboard/mood_journal.png',
         'color': const Color(0xffFFCE5C),
         'icon': Icons.favorite_outline,
@@ -113,7 +115,7 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
     }
     if (_privacy.tracking) {
       cards.add({
-        'title': 'Tracking\nSystem',
+        'titleKey': 'compDash.card.tracking',
         'image': 'assets/dashboard/tracking_system.png',
         'color': const Color(0xffB4C48D),
         'icon': Icons.medication_outlined,
@@ -122,7 +124,7 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
     }
     if (_privacy.doctorAppointments) {
       cards.add({
-        'title': 'Doctor\nAppointments',
+        'titleKey': 'compDash.card.doctor',
         'image': 'assets/dashboard/connect_doctor.png',
         'color': const Color(0xffCBC2FF),
         'icon': Icons.calendar_today_outlined,
@@ -131,7 +133,7 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
     }
     if (_privacy.todoList) {
       cards.add({
-        'title': 'To-Do\nList',
+        'titleKey': 'compDash.card.todo',
         'image': 'assets/dashboard/to_do_list.png',
         'color': const Color(0xffFFDB8F),
         'icon': Icons.description_outlined,
@@ -157,7 +159,9 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
 
     return Scaffold(
       backgroundColor: const Color(0xffF7F7F7),
+      extendBody: true,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Expanded(
@@ -228,8 +232,10 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
                           Expanded(
                             child: Text(
                               _companionName.isEmpty
-                                  ? 'Hi there!'
-                                  : 'Hi there, ${_companionName.split(' ').first}!',
+                                  ? context.t('dash.greetingAnon')
+                                  : context.t('dash.greetingNamed', {
+                                      'name': _companionName.split(' ').first,
+                                    }),
                               style: const TextStyle(
                                 fontSize: 32,
                                 color: Color(0xff4B3425),
@@ -264,12 +270,16 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
                                     : const AssetImage('assets/avatar.png'),
                               ),
                               const SizedBox(width: 8),
-                              Text(
-                                'Supporting $_patientName',
-                                style: const TextStyle(
-                                  color: Color(0xff7B6BA8),
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13,
+                              Flexible(
+                                child: Text(
+                                  context.t('compDash.supporting', {
+                                    'name': _patientName,
+                                  }),
+                                  style: const TextStyle(
+                                    color: Color(0xff7B6BA8),
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ),
                             ],
@@ -288,7 +298,7 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Row(
+                            Row(
                               children: [
                                 Icon(
                                   Icons.description,
@@ -297,7 +307,7 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
                                 ),
                                 SizedBox(width: 5),
                                 Text(
-                                  'Quote of the day',
+                                  context.t('dash.quoteOfDay'),
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 16,
@@ -308,7 +318,9 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              _quote,
+                              _quoteKey.isEmpty
+                                  ? context.t('common.loading')
+                                  : context.t(_quoteKey),
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -329,7 +341,7 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Row(
+                          child: Row(
                             children: [
                               Icon(
                                 Icons.lock_outline,
@@ -338,7 +350,7 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
                               SizedBox(width: 12),
                               Expanded(
                                 child: Text(
-                                  'The patient has not shared any information yet.',
+                                  context.t('compDash.noSharedInfo'),
                                   style: TextStyle(color: Color(0xff9B8A7E)),
                                 ),
                               ),
@@ -348,8 +360,10 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
                       else ...[
                         Text(
                           patientFirst.isNotEmpty
-                              ? "Everything $patientFirst Needs"
-                              : 'Everything They Need',
+                              ? context.t('compDash.everythingNamed', {
+                                  'name': patientFirst,
+                                })
+                              : context.t('compDash.everythingGeneric'),
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 20,
@@ -359,23 +373,27 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
                         const SizedBox(height: 15),
                         SizedBox(
                           height: 220,
-                          child: PageView.builder(
-                            controller: PageController(
-                              viewportFraction: 0.5,
-                              initialPage: 0,
+                          child: BleedRight(
+                            margin: 18,
+                            builder: (context, innerFraction) => PageView.builder(
+                              padEnds: false,
+                              controller: PageController(
+                                viewportFraction: 0.5 * innerFraction,
+                                initialPage: 0,
+                              ),
+                              onPageChanged: (index) {
+                                setState(() {
+                                  _currentPage = index % cards.length;
+                                });
+                              },
+                              itemBuilder: (context, index) {
+                                final item = cards[index % cards.length];
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 10),
+                                  child: _buildFeatureCard(item),
+                                );
+                              },
                             ),
-                            onPageChanged: (index) {
-                              setState(() {
-                                _currentPage = index % cards.length;
-                              });
-                            },
-                            itemBuilder: (context, index) {
-                              final item = cards[index % cards.length];
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 10),
-                                child: _buildFeatureCard(item),
-                              );
-                            },
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -404,8 +422,10 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
                       if (_privacy.tracking || _privacy.todoList) ...[
                         Text(
                           patientFirst.isNotEmpty
-                              ? "$patientFirst's Plans For Today"
-                              : "Plans For Today",
+                              ? context.t('compDash.plansNamed', {
+                                  'name': patientFirst,
+                                })
+                              : context.t('compDash.plansGeneric'),
                           style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -435,10 +455,10 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
                                     .toList()
                                 : <TaskItem>[];
                             if (visibleMeds.isEmpty && visibleTasks.isEmpty) {
-                              return const Padding(
+                              return Padding(
                                 padding: EdgeInsets.symmetric(vertical: 8),
                                 child: Text(
-                                  'No plans for today.',
+                                  context.t('dash.noPlans'),
                                   style: TextStyle(color: Color(0xff9B8A7E)),
                                 ),
                               );
@@ -453,7 +473,7 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
                         ),
                       ],
 
-                      const SizedBox(height: 10),
+                      const NavBarSpace(),
                     ],
                   ),
                 ),
@@ -464,8 +484,9 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
       ),
       bottomNavigationBar: SafeArea(
         top: false,
+        minimum: const EdgeInsets.only(bottom: 14),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Container(
             height: 68,
             decoration: BoxDecoration(
@@ -473,7 +494,7 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
               borderRadius: BorderRadius.circular(34),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0xff2F2146),
+                  color: Color(0x332F2146),
                   blurRadius: 18,
                   offset: Offset(0, 8),
                 ),
@@ -560,9 +581,11 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
               children: [
                 Icon(item['icon'] as IconData, color: Colors.white),
                 const SizedBox(width: 7),
-                Text(
-                  item['title'] as String,
-                  style: const TextStyle(color: Colors.white),
+                Expanded(
+                  child: Text(
+                    context.t(item['titleKey'] as String),
+                    style: const TextStyle(color: Colors.white),
+                  ),
                 ),
               ],
             ),
@@ -585,38 +608,42 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: const Color(0xffF2F5EB),
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: Icon(
-                  item.type == 'Injection'
-                      ? Icons.vaccines_outlined
-                      : Icons.medication_outlined,
-                  color: const Color(0xff9BB068),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.name,
-                    style: TextStyle(
-                      decoration: isTaken
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
-                    ),
+          Expanded(
+            child: Row(
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: const Color(0xffF2F5EB),
+                    borderRadius: BorderRadius.circular(25),
                   ),
-                  Text(item.scheduledTime),
-                ],
-              ),
-            ],
+                  child: Icon(
+                    item.type == 'Injection'
+                        ? Icons.vaccines_outlined
+                        : Icons.medication_outlined,
+                    color: const Color(0xff9BB068),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.name,
+                        style: TextStyle(
+                          decoration: isTaken
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
+                        ),
+                      ),
+                      Text(item.scheduledTime),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           // Read-only status indicator
           isTaken
@@ -655,47 +682,51 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: const Color(0xffFFF3D4),
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: const Icon(
-                  Icons.check_circle_outline,
-                  color: Color(0xffFFDB8F),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    task.title,
-                    style: TextStyle(
-                      decoration: isDone
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
-                    ),
+          Expanded(
+            child: Row(
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: const Color(0xffFFF3D4),
+                    borderRadius: BorderRadius.circular(25),
                   ),
-                  Row(
+                  child: const Icon(
+                    Icons.check_circle_outline,
+                    color: Color(0xffFFDB8F),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.access_time,
-                          size: 14, color: Color(0xff9B8A7E)),
-                      const SizedBox(width: 4),
                       Text(
-                        task.time,
-                        style: const TextStyle(
-                            color: Color(0xff9B8A7E), fontSize: 13),
+                        task.title,
+                        style: TextStyle(
+                          decoration: isDone
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          const Icon(Icons.access_time,
+                              size: 14, color: Color(0xff9B8A7E)),
+                          const SizedBox(width: 4),
+                          Text(
+                            task.time,
+                            style: const TextStyle(
+                                color: Color(0xff9B8A7E), fontSize: 13),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
           isDone
               ? Container(

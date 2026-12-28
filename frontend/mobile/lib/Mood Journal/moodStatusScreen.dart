@@ -1,10 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:mobile_app/core/localization/server_text.dart';
 import 'package:mobile_app/Mood Journal/journalEntryScreen.dart';
 import 'package:mobile_app/Mood Journal/mood_journal_service.dart';
 import 'package:mobile_app/Mood Journal/pastJournalEntries.dart';
 import 'package:mobile_app/companion-dashboard/companion_service.dart';
+import 'package:mobile_app/core/theme/app_typography.dart';
+import 'package:mobile_app/core/localization/app_localizations.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class MoodStatusScreen extends StatefulWidget {
   const MoodStatusScreen({super.key, this.isReadOnly = false});
@@ -109,18 +113,22 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
     const Color whiteSection = Color(0xFFF4F4F4);
 
     final stats = _stats;
-    final String statusText = _displayStatus.toUpperCase();
+    final String statusText = serverText(context, _displayStatus).toUpperCase();
     final String detailText = widget.isReadOnly && (_hasCrisis || _recentEntryFlagged)
-        ? 'This person may need your support today.'
-        : stats?.emotionMessage ??
-          (_cachedEmotionMessage.isNotEmpty
-              ? _cachedEmotionMessage
-              : 'Keep journaling to build a mood pattern.');
+        ? context.t('moodStatus.needSupport')
+        : serverText(
+            context,
+            stats?.emotionMessage ??
+                (_cachedEmotionMessage.isNotEmpty
+                    ? _cachedEmotionMessage
+                    : context.t('moodStatus.keepJournaling')),
+          );
     final history = _cachedRecentHistory.isNotEmpty
         ? _cachedRecentHistory
         : (stats?.recentHistory ?? const <MoodHistoryItem>[]);
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: bgYellow,
       body: SizedBox.expand(
         child: Stack(
@@ -146,7 +154,10 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
               bottom: -80,
               child: ClipPath(
                 clipper: TopArcClipper(),
-                child: Container(height: 650, color: whiteSection),
+                child: Container(
+                  height: 80 + fitHeight(context, 570),
+                  color: whiteSection,
+                ),
               ),
             ),
             SafeArea(
@@ -188,17 +199,21 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
                           ),
                         ),
                         const SizedBox(width: 10),
-                        const Text(
-                          'Mood Journal',
-                          style: TextStyle(
-                            fontSize: 23,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.black87,
+                        Flexible(
+                          child: ShrinkToFit(
+                            child: Text(
+                              context.t('moodSel.title'),
+                              style: TextStyle(
+                                fontSize: 23,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.black87,
+                              ),
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 100),
+                    SizedBox(height: fitHeight(context, 100)),
                     Center(
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -209,14 +224,17 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
                           color: _statusChipColor(_displayStatus),
                           borderRadius: BorderRadius.circular(24),
                         ),
-                        child: Text(
-                          statusText,
-                          style: const TextStyle(
-                            fontSize: 32,
-                            fontFamily: 'Urbanist',
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 2,
-                            color: Colors.black87,
+                        child: ShrinkToFit(
+                          child: Text(
+                            statusText,
+                            style: TextStyle(
+                              fontSize: fitHeight(context, 32, min: 0.7),
+                              fontFamily: 'Urbanist',
+                            fontFamilyFallback: AppTypography.familyFallback,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 2,
+                              color: Colors.black87,
+                            ),
                           ),
                         ),
                       ),
@@ -226,15 +244,15 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
                       child: Text(
                         _error ?? detailText,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 27,
+                        style: TextStyle(
+                          fontSize: fitHeight(context, 27, min: 0.7),
                           height: 1.25,
                           fontWeight: FontWeight.w600,
                           color: Colors.black87,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 62),
+                    SizedBox(height: fitHeight(context, 62)),
                     // plus button
                     if (!widget.isReadOnly)
                       Center(
@@ -265,8 +283,8 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
                             },
                             borderRadius: BorderRadius.circular(30),
                             child: Ink(
-                              width: 70,
-                              height: 70,
+                              width: fitHeight(context, 70, min: 0.7),
+                              height: fitHeight(context, 70, min: 0.7),
                               decoration: BoxDecoration(
                                 color: brown,
                                 shape: BoxShape.circle,
@@ -287,16 +305,23 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
                           ),
                         ),
                       ),
+                    // stands in for the add button so the title clears the curve
+                    if (widget.isReadOnly)
+                      SizedBox(height: fitHeight(context, 70, min: 0.7)),
                     const SizedBox(height: 26),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Recent Journals',
-                          style: TextStyle(
-                            fontSize: 21,
-                            fontWeight: FontWeight.w800,
-                            color: brown,
+                        Flexible(
+                          child: ShrinkToFit(
+                            child: Text(
+                              context.t('moodStatus.recentJournals'),
+                              style: TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.w800,
+                                color: brown,
+                              ),
+                            ),
                           ),
                         ),
                         GestureDetector(
@@ -323,8 +348,8 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
                               unawaited(_loadStatus());
                             }
                           },
-                          child: const Text(
-                            'View All',
+                          child: Text(
+                            context.t('moodStatus.viewAll'),
                             style: TextStyle(
                               fontSize: 21,
                               fontWeight: FontWeight.w800,
@@ -334,7 +359,7 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 32),
+                    SizedBox(height: fitHeight(context, 32)),
                     Expanded(
                       child: widget.isReadOnly
                           ? const SizedBox.shrink()
@@ -357,14 +382,14 @@ class _MoodStatusScreenState extends State<MoodStatusScreen> {
 
     if (_error != null && history.isEmpty) {
       return Center(
-        child: TextButton(onPressed: _loadStatus, child: const Text('Retry')),
+        child: TextButton(onPressed: _loadStatus, child: Text(context.t('common.retry'))),
       );
     }
 
     if (history.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          'No history yet. Add your first journal entry.',
+          context.t('moodStatus.noHistory'),
           style: TextStyle(
             color: Color(0xFF4B3326),
             fontSize: 16,
@@ -479,28 +504,31 @@ class MoodHistoryCard extends StatelessWidget {
               color: const Color(0xFFF7F4F2),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  month,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1,
-                    color: Color(0xFFA49C96),
+            child: ShrinkToFit(
+              alignment: Alignment.center,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    serverText(context, month),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1,
+                      color: Color(0xFFA49C96),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  day,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF5A4A41),
+                  const SizedBox(height: 3),
+                  Text(
+                    day,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF5A4A41),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(width: 14),
@@ -521,7 +549,7 @@ class MoodHistoryCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Mood: $mood',
+                  context.t('moodStatus.moodLabel', {'mood': serverText(context, mood)}),
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,

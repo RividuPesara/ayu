@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import 'Todo List/task_service.dart';
 import 'Notification/local_notification_scheduler.dart';
 import 'dashboard_cache.dart';
+import 'package:mobile_app/core/localization/app_localizations.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 void main() {
   runApp(const MyApp());
@@ -54,7 +56,7 @@ class _ToDoListState extends State<ToDoList> {
   }
 
   String formatKey(DateTime date) {
-    return DateFormat('yyyy-MM-dd').format(date);
+    return DateFormat('yyyy-MM-dd', 'en').format(date);
   }
 
   String _toTimeString(TimeOfDay time) {
@@ -130,7 +132,7 @@ class _ToDoListState extends State<ToDoList> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Unable to delete "${task.title}". Please try again.',
+              context.t('todo.deleteFailed', {'title': task.title}),
             ),
           ),
         );
@@ -150,11 +152,12 @@ class _ToDoListState extends State<ToDoList> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
+              scrollable: true,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
-              title: const Text(
-                "Add Task",
+              title: Text(
+                context.t('todo.addTask'),
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
@@ -164,10 +167,10 @@ class _ToDoListState extends State<ToDoList> {
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Align(
+                  Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      "Task",
+                      context.t('todo.task'),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
@@ -179,8 +182,8 @@ class _ToDoListState extends State<ToDoList> {
                   TextField(
                     controller: nameController,
                     decoration: InputDecoration(
-                      hintText: "Enter task",
-                      errorText: isTextEmpty ? "Please enter a task" : null,
+                      hintText: context.t('todo.enterTask'),
+                      errorText: isTextEmpty ? context.t('todo.errEnterTask') : null,
                       errorBorder: const OutlineInputBorder(
                         borderSide: BorderSide(color: Colors.red),
                       ),
@@ -197,10 +200,10 @@ class _ToDoListState extends State<ToDoList> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Align(
+                  Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      "Time",
+                      context.t('todo.time'),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
@@ -246,13 +249,17 @@ class _ToDoListState extends State<ToDoList> {
                             size: 20,
                           ),
                           const SizedBox(width: 12),
-                          Text(
-                            selectedTime != null
-                                ? selectedTime!.format(context)
-                                : "Select Time",
-                            style: const TextStyle(
-                              color: Color(0xff605D62),
-                              fontSize: 16,
+                          Flexible(
+                            child: ShrinkToFit(
+                              child: Text(
+                                selectedTime != null
+                                    ? selectedTime!.format(context)
+                                    : context.t('todo.selectTime'),
+                                style: TextStyle(
+                                  color: Color(0xff605D62),
+                                  fontSize: 16,
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -260,10 +267,10 @@ class _ToDoListState extends State<ToDoList> {
                     ),
                   ),
                   if (isTimeMissing)
-                    const Align(
+                    Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        "       Please select a time",
+                        context.t('todo.errSelectTime'),
                         style: TextStyle(color: Colors.red, fontSize: 12),
                       ),
                     ),
@@ -282,14 +289,20 @@ class _ToDoListState extends State<ToDoList> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 14,
+                                ),
                         ),
-                        child: const Text(
-                          "Cancel",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF4B3425),
+                        child: ShrinkToFit(
+                          alignment: Alignment.center,
+                          child: Text(
+                            context.t('common.cancel'),
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF4B3425),
+                            ),
                           ),
                         ),
                       ),
@@ -328,6 +341,8 @@ class _ToDoListState extends State<ToDoList> {
 
                           // Capture messenger before the async gap to avoid stale context
                           final messenger = ScaffoldMessenger.of(context);
+                          // Resolved up front: the snackbar fires after awaits.
+                          final addFailedMessage = context.t('todo.addFailed');
                           Navigator.pop(context);
 
                           createTask(
@@ -362,11 +377,7 @@ class _ToDoListState extends State<ToDoList> {
                                     () => _tasks = repo.tasksFor(dateKey),
                                   );
                                   messenger.showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Failed to add task. Please try again.',
-                                      ),
-                                    ),
+                                    SnackBar(content: Text(addFailedMessage)),
                                   );
                                 }
                               });
@@ -378,14 +389,20 @@ class _ToDoListState extends State<ToDoList> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 14,
+                                ),
                         ),
-                        child: const Text(
-                          "Add",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                        child: ShrinkToFit(
+                          alignment: Alignment.center,
+                          child: Text(
+                            context.t('todo.add'),
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
@@ -405,6 +422,8 @@ class _ToDoListState extends State<ToDoList> {
     List<DateTime> week = getCurrentWeek();
 
     return Scaffold(
+      // the keyboard only belongs to the add task dialog
+      resizeToAvoidBottomInset: false,
       backgroundColor: const Color(0xFFF5F5F5),
       body: SafeArea(
         child: Padding(
@@ -413,7 +432,7 @@ class _ToDoListState extends State<ToDoList> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header
-              const SizedBox(height: 18),
+              SizedBox(height: fitHeight(context, 18)),
               GestureDetector(
                 onTap: () => Navigator.pop(context),
                 child: Container(
@@ -434,31 +453,34 @@ class _ToDoListState extends State<ToDoList> {
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
-                "Weekly Tasks",
-                style: TextStyle(
-                  fontSize: 50,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xff4B3425),
+              ShrinkToFit(
+                child: Text(
+                  context.t('todo.weeklyTasks'),
+                  style: TextStyle(
+                    fontSize: fitHeight(context, 50, min: 0.7),
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xff4B3425),
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
-                "Your path to balance, outlined day by day.\nTake a breath and focus on what matters.",
+              Text(
+                context.t('todo.subtitle'),
                 style: TextStyle(color: Color(0xff6D6661), fontSize: 17),
               ),
-              const SizedBox(height: 30),
+              SizedBox(height: fitHeight(context, 30)),
               // Week view
               SizedBox(
                 height: 84,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
                   itemCount: week.length,
                   itemBuilder: (context, index) {
                     DateTime date = week[index];
                     bool isSelected =
-                        DateFormat('yyyy-MM-dd').format(date) ==
-                            DateFormat('yyyy-MM-dd').format(selectedDate);
+                        DateFormat('yyyy-MM-dd', 'en').format(date) ==
+                            DateFormat('yyyy-MM-dd', 'en').format(selectedDate);
 
                     return GestureDetector(
                       onTap: () {
@@ -515,24 +537,28 @@ class _ToDoListState extends State<ToDoList> {
                   },
                 ),
               ),
-              const SizedBox(height: 50),
+              SizedBox(height: fitHeight(context, 50)),
               // Today Task Heading
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    "Today's Tasks",
-                    style: TextStyle(
-                      fontSize: 23,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xff4B3425),
+                  Flexible(
+                    child: ShrinkToFit(
+                      child: Text(
+                        context.t('todo.todaysTasks'),
+                        style: TextStyle(
+                          fontSize: 23,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xff4B3425),
+                        ),
+                      ),
                     ),
                   ),
                   if (!widget.isReadOnly && !_isPastDate)
                     GestureDetector(
                       onTap: showAddTaskDialog,
-                      child: const Text(
-                        "Add Task",
+                      child: Text(
+                        context.t('todo.addTask'),
                         style: TextStyle(
                           color: Color(0xFF7C6CA8),
                           fontWeight: FontWeight.w500,

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:mobile_app/core/localization/server_text.dart';
 import 'package:mobile_app/Connect%20Doctor/checkoutScreen.dart';
 import 'package:mobile_app/Connect%20Doctor/appointment_service.dart';
+import 'package:mobile_app/core/localization/app_localizations.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class DetailDoctorPage extends StatefulWidget {
   const DetailDoctorPage({
@@ -78,21 +81,7 @@ class _DetailDoctorPageState extends State<DetailDoctorPage> {
 
     try {
       final date = DateTime.parse(dateKey);
-      const monthNames = [
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December",
-      ];
-      return monthNames[date.month - 1];
+      return context.t('month.full.${date.month}');
     } catch (_) {
       return "";
     }
@@ -113,280 +102,289 @@ class _DetailDoctorPageState extends State<DetailDoctorPage> {
       backgroundColor: backgroundColor,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 50),
-
-            // Back button
-            GestureDetector(
-              onTap: () {
-                Navigator.pop(context);
-              },
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Color(0xFF4B3425).withOpacity(0.8)),
+        child: FillScroll(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: fitHeight(context, 50)),
+  
+              // Back button
+              GestureDetector(
+                onTap: () {
+                  Navigator.pop(context);
+                },
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Color(0xFF4B3425).withOpacity(0.8)),
+                  ),
+                  child: const Icon(Icons.chevron_left, color: Color(0xFF4B3425)),
                 ),
-                child: const Icon(Icons.chevron_left, color: Color(0xFF4B3425)),
               ),
-            ),
-
-            const SizedBox(height: 25),
-
-            // Title
-            const Text(
-              "Detail Doctor",
-              style: TextStyle(
-                fontSize: 36,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFF4B3425),
+  
+              const SizedBox(height: 25),
+  
+              // Title
+            Text(
+              context.t('doc.detail'),
+                style: TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF4B3425),
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              "Get more information",
-              style: TextStyle(
-                color: lightText,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
+              const SizedBox(height: 6),
+            Text(
+              context.t('doc.getMoreInfo'),
+                style: TextStyle(
+                  color: lightText,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-
-            const SizedBox(height: 30),
-
-            // Doctor card
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x14000000),
-                    blurRadius: 12,
-                    offset: Offset(0, 6),
-                  ),
-                ],
+  
+              const SizedBox(height: 30),
+  
+              // Doctor card
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x14000000),
+                      blurRadius: 12,
+                      offset: Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 80,
+                      height: 70,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8EBDD),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Image.network(
+                          widget.doctorAvatarUrl.isNotEmpty
+                              ? widget.doctorAvatarUrl
+                              : "https://images.unsplash.com/photo-1594824476967-48c8b964273f",
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const Icon(Icons.person, color: Colors.brown);
+                          },
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.doctorName,
+                            style: const TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF4B3425),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            widget.doctorSpecialty,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: Color(0xFF4B3425),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              child: Row(
+  
+              const SizedBox(height: 30),
+  
+              // Biography
+            Text(
+              context.t('doc.biography'),
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
+                  color: lightText,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                widget.doctorSpecialty.isNotEmpty
+                    ? context.t('doc.specialty', {
+                        'specialty': widget.doctorSpecialty,
+                      })
+                  : context.t('doc.specialtyNA'),
+                style: const TextStyle(
+                  color: lightText,
+                  height: 1.5,
+                  fontSize: 16,
+                ),
+              ),
+  
+              const SizedBox(height: 30),
+  
+              // Calendar
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    width: 80,
-                    height: 70,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8EBDD),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: Image.network(
-                        widget.doctorAvatarUrl.isNotEmpty
-                            ? widget.doctorAvatarUrl
-                            : "https://images.unsplash.com/photo-1594824476967-48c8b964273f",
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return const Icon(Icons.person, color: Colors.brown);
-                        },
-                      ),
+                Text(
+                  context.t('doc.calendar'),
+                    style: TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF09121C),
                     ),
                   ),
-                  const SizedBox(width: 14),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  Row(
                     children: [
-                      Text(
-                        widget.doctorName,
-                        style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF4B3425),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        widget.doctorSpecialty,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          color: Color(0xFF4B3425),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
+                      Text(monthLabel, style: TextStyle(color: lightText)),
+                      const Icon(Icons.chevron_right, size: 18),
                     ],
                   ),
                 ],
               ),
-            ),
-
-            const SizedBox(height: 30),
-
-            // Biography
-            const Text(
-              "Biography",
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 18,
-                color: lightText,
+  
+              const SizedBox(height: 16),
+  
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (int i = 0; i < dates.length && i < 5; i++)
+                    Flexible(
+                        child: GestureDetector(
+                        onTap: () {
+                          final date = dates[i];
+                          if (!date.hasAvailability &&
+                              date.dateKey != backendTodayKey) {
+                            return;
+                          }
+                          setState(() {
+                            _selectedDate = date;
+                            final availableTimes = date.times
+                                .where((t) => t.available)
+                                .toList();
+                            _selectedTime = availableTimes.isNotEmpty
+                                ? availableTimes.first
+                                : null;
+                          });
+                        },
+                        child: DateChip(
+                          day: dates[i].day,
+                          week: serverText(context, dates[i].weekday),
+                          selected: selectedDate?.dateKey == dates[i].dateKey,
+                          disabled:
+                              !dates[i].hasAvailability &&
+                              dates[i].dateKey != backendTodayKey,
+                        ),
+                      ),
+                      ),
+                ],
               ),
-            ),
-            const SizedBox(height: 10),
+  
+              const SizedBox(height: 21),
+  
+              // Time
             Text(
-              widget.doctorSpecialty.isNotEmpty
-                  ? "Specialty: ${widget.doctorSpecialty}"
-                  : "Specialty not available",
-              style: const TextStyle(
-                color: lightText,
-                height: 1.5,
-                fontSize: 16,
-              ),
-            ),
-
-            const SizedBox(height: 30),
-
-            // Calendar
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  "Calendar",
-                  style: TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF09121C),
-                  ),
+              context.t('doc.time'),
+                style: TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF09121C),
                 ),
-                Row(
-                  children: [
-                    Text(monthLabel, style: TextStyle(color: lightText)),
-                    const Icon(Icons.chevron_right, size: 18),
-                  ],
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (int i = 0; i < dates.length && i < 5; i++)
-                  GestureDetector(
-                    onTap: () {
-                      final date = dates[i];
-                      if (!date.hasAvailability &&
-                          date.dateKey != backendTodayKey) {
-                        return;
-                      }
-                      setState(() {
-                        _selectedDate = date;
-                        final availableTimes = date.times
-                            .where((t) => t.available)
-                            .toList();
-                        _selectedTime = availableTimes.isNotEmpty
-                            ? availableTimes.first
-                            : null;
-                      });
-                    },
-                    child: DateChip(
-                      day: dates[i].day,
-                      week: dates[i].weekday,
-                      selected: selectedDate?.dateKey == dates[i].dateKey,
-                      disabled:
-                          !dates[i].hasAvailability &&
-                          dates[i].dateKey != backendTodayKey,
-                    ),
-                  ),
-              ],
-            ),
-
-            const SizedBox(height: 21),
-
-            // Time
-            const Text(
-              "Time",
-              style: TextStyle(
-                fontSize: 21,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF09121C),
               ),
-            ),
-
-            const SizedBox(height: 19),
-
-            Wrap(
-              spacing: 12,
-              runSpacing: 14,
-              children: [
-                for (final time in selectedTimes)
-                  GestureDetector(
-                    onTap: () {
-                      if (!time.available) {
-                        return;
-                      }
-                      setState(() {
-                        _selectedTime = time;
-                      });
-                    },
-                    child: TimeChip(
-                      text: time.displayLabel,
-                      selected: _selectedTime?.time == time.time,
-                      disabled: !time.available,
+  
+              const SizedBox(height: 19),
+  
+              Wrap(
+                spacing: 12,
+                runSpacing: 14,
+                children: [
+                  for (final time in selectedTimes)
+                    GestureDetector(
+                      onTap: () {
+                        if (!time.available) {
+                          return;
+                        }
+                        setState(() {
+                          _selectedTime = time;
+                        });
+                      },
+                      child: TimeChip(
+                        text: time.displayLabel,
+                        selected: _selectedTime?.time == time.time,
+                        disabled: !time.available,
+                      ),
                     ),
-                  ),
-              ],
-            ),
-
+                ],
+              ),
+  
+              const SizedBox(height: 20),
             const Spacer(),
-
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                onPressed: () {
-                  if (selectedDate == null || _selectedTime == null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text("Please select a date and time."),
+  
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (selectedDate == null || _selectedTime == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(context.t('doc.errSelectDateTime')),
+                        ),
+                      );
+                      return;
+                    }
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CheckoutPage(
+                          doctorName: widget.doctorName,
+                          doctorSpecialty: widget.doctorSpecialty,
+                          doctorUid: widget.doctorUid,
+                          dateKey: selectedDate.dateKey,
+                          dateLabel:
+                              "${selectedDate.day} ${serverText(context, selectedDate.weekday)}",
+                          timeValue: _selectedTime!.time,
+                          timeLabel: _selectedTime!.displayLabel,
+                        ),
                       ),
                     );
-                    return;
-                  }
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => CheckoutPage(
-                        doctorName: widget.doctorName,
-                        doctorSpecialty: widget.doctorSpecialty,
-                        doctorUid: widget.doctorUid,
-                        dateKey: selectedDate.dateKey,
-                        dateLabel:
-                            "${selectedDate.day} ${selectedDate.weekday}",
-                        timeValue: _selectedTime!.time,
-                        timeLabel: _selectedTime!.displayLabel,
-                      ),
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Color(0xFF4B3425),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(25),
                     ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Color(0xFF4B3425),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(25),
                   ),
-                ),
-                child: const Text(
-                  "Book Appointment",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                    color: Color(0xFFFFFFFF),
+                child: Text(
+                  context.t('doc.bookAppointment'),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      color: Color(0xFFFFFFFF),
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 75),
-          ],
+              SizedBox(height: fitHeight(context, 75)),
+            ],
+          ),
         ),
       ),
     );
@@ -475,16 +473,18 @@ class TimeChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
       ),
       alignment: Alignment.center,
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.bold,
-          color: selected
-              ? Colors.white
-              : disabled
-              ? disabledText
-              : Colors.black54,
+      child: ShrinkToFit(
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: selected
+                ? Colors.white
+                : disabled
+                ? disabledText
+                : Colors.black54,
+          ),
         ),
       ),
     );

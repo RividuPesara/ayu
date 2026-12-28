@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:mobile_app/core/localization/server_text.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class MedicineCard extends StatelessWidget {
   final String name;
@@ -76,52 +78,55 @@ class MedicineCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      name,
-                      style: const TextStyle(
-                        color: brown,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const Spacer(),
-                  ],
+                Text(
+                  name,
+                  style: const TextStyle(
+                    color: brown,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 7),
                 Row(
                   children: [
-                    const Icon(
-                      Icons.medication_liquid_outlined,
-                      size: 18,
-                      color: Color(0xFFA6A09B),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      type,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        color: Color(0xFF434655),
-                        fontWeight: FontWeight.w500,
+                    Expanded(
+                      child: ShrinkToFit(
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.medication_liquid_outlined,
+                              size: 18,
+                              color: Color(0xFFA6A09B),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              serverText(context, type),
+                              style: const TextStyle(
+                                fontSize: 18,
+                                color: Color(0xFF434655),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(width: 15),
+                            const Icon(
+                              Icons.access_time,
+                              size: 18,
+                              color: Color(0xFFA6A09B),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              time,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                color: Color(0xFF434655),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 15),
-                    const Icon(
-                      Icons.access_time,
-                      size: 18,
-                      color: Color(0xFFA6A09B),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      time,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        color: Color(0xFF434655),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     GestureDetector(
                       onTap: isMissed ? null : onTagTap,
                       child: Container(

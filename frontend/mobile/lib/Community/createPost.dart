@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 import 'package:mobile_app/Community/community_service.dart';
+import 'package:mobile_app/core/localization/app_localizations.dart';
 
 class CreatePostScreen extends StatefulWidget {
   const CreatePostScreen({super.key});
@@ -48,8 +50,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Failed to create post"),
+        SnackBar(
+          content: Text(context.t('community.createFailed')),
         ),
       );
     } finally {
@@ -90,8 +92,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                       padding: EdgeInsets.zero,
                       minimumSize: const Size(60, 36),
                     ),
-                    child: const Text(
-                      "Cancel",
+                    child: Text(
+                      context.t('common.cancel'),
                       style: TextStyle(
                         color: purple,
                         fontSize: 19,
@@ -99,43 +101,45 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                     ),
                   ),
 
-                  const Spacer(),
-
-                  // Post Button
-                  SizedBox(
-                    height: 42,
-                    child: ElevatedButton(
-                      onPressed: isEnabled && !isPosting ? _handlePost : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: purple,
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(22),
-                        ),
-                      ).copyWith(
-                        backgroundColor:
-                        WidgetStateProperty.resolveWith((states) {
-                          if (states.contains(WidgetState.disabled)) {
-                            return purple.withOpacity(0.4);
-                          }
-                          return purple;
-                        }),
-                      ),
-                      child: isPosting
-                          ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                      : const Text(
-                        "Post",
-                        style: TextStyle(
-                          fontSize: 19,
-                          color: Colors.white,
+                  Expanded(
+                    child: ShrinkToFit(
+                      alignment: Alignment.centerRight,
+                      child: SizedBox(
+                        height: 42,
+                        child: ElevatedButton(
+                          onPressed: isEnabled && !isPosting ? _handlePost : null,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: purple,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(22),
+                            ),
+                          ).copyWith(
+                            backgroundColor:
+                            WidgetStateProperty.resolveWith((states) {
+                              if (states.contains(WidgetState.disabled)) {
+                                return purple.withOpacity(0.4);
+                              }
+                              return purple;
+                            }),
+                          ),
+                          child: isPosting
+                              ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                          : Text(
+                            context.t('community.post'),
+                            style: TextStyle(
+                              fontSize: 19,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -175,8 +179,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                         autofocus: true,
                         maxLines: null,
                         keyboardType: TextInputType.multiline,
-                        decoration: const InputDecoration(
-                          hintText: "What’s happening?",
+                        decoration: InputDecoration(
+                          hintText: context.t('community.whatsHappening'),
                           hintStyle: TextStyle(
                             color: hintColor,
                             fontSize: 25,

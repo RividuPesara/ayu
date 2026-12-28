@@ -1,8 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:mobile_app/core/theme/app_typography.dart';
 import 'package:mobile_app/Mood Journal/moodSelectorScreen.dart';
 import 'package:mobile_app/homeScreen.dart';
+import 'package:mobile_app/core/localization/app_localizations.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class Quiz extends StatefulWidget {
   const Quiz({super.key});
@@ -117,8 +122,8 @@ class _QuizState extends State<Quiz> {
   Future<void> _saveQuizData() async {
     if (interests.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select at least one story type you enjoy.'),
+        SnackBar(
+          content: Text(context.t('quiz.errPickStory')),
         ),
       );
       return;
@@ -164,7 +169,9 @@ class _QuizState extends State<Quiz> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Could not save profile: $e')));
+      ).showSnackBar(SnackBar(
+        content: Text(context.t('quiz.errSave', {'error': '$e'})),
+      ));
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -197,120 +204,131 @@ class _QuizState extends State<Quiz> {
 
   // Intro Page
   Widget introPage() {
-    double radius = 300;
+    const double radius = 300;
 
-    return Stack(
-      children: [
-        //Background Image
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: Image.asset(
-            "assets/questions_cat.png",
-            height: 650,
-            fit: BoxFit.cover,
-          ),
-        ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final fit = math.min(1.0, constraints.maxHeight / 850);
+        final width = constraints.maxWidth;
 
-        // Bottom Curved Area
-        Positioned(
-          bottom: -660,
-          left: -320,
-          child: Container(
-            width: radius * 3.6,
-            height: radius * 3.6,
-            decoration: const BoxDecoration(
-              color: Color(0xffFFFFFF),
-              shape: BoxShape.circle,
+        return Stack(
+          children: [
+            //Background Image
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Image.asset(
+                "assets/questions_cat.png",
+                height: math.max(650 * fit, width * 1.45),
+                fit: BoxFit.cover,
+              ),
             ),
-          ),
-        ),
 
-        // Text + Button
-        Positioned(
-          bottom: 70,
-          left: 25,
-          right: 20,
-          child: Column(
-            children: [
-              // Step Badge
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xffFFEBC2),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Text(
-                  "STEP 1",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xffE1A707),
-                  ),
+            // Bottom Curved Area
+            Positioned(
+              bottom: 420 * fit - radius * 3.6,
+              left: width / 2 - 544,
+              child: Container(
+                width: radius * 3.6,
+                height: radius * 3.6,
+                decoration: const BoxDecoration(
+                  color: Color(0xffFFFFFF),
+                  shape: BoxShape.circle,
                 ),
               ),
+            ),
 
-              const SizedBox(height: 40),
-
-              // Main Text
-              RichText(
-                textAlign: TextAlign.center,
-                text: const TextSpan(
-                  children: [
-                    TextSpan(
-                      text: "Curious about you... mind\n",
+            // Text + Button
+            Positioned(
+              bottom: 70 * fit,
+              left: 25,
+              right: 20,
+              child: Column(
+                children: [
+                  // Step Badge
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xffFFEBC2),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                child: Text(
+                  context.t('quiz.step1'),
                       style: TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xffE1A707),
+                      ),
+                    ),
+                  ),
+
+                  SizedBox(height: 40 * fit),
+
+                  // Main Text
+                  ShrinkToFit(
+                    alignment: Alignment.center,
+                    child: RichText(
+                      textAlign: TextAlign.center,
+                text: TextSpan(
+                        style: context.isSinhala ? urbanist() : null,
+                        children: [
+                          TextSpan(
+                      text: context.t('quiz.introLine1'),
+                            style: TextStyle(
+                              fontSize: 34,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xff4B3425),
+                            ),
+                          ),
+                          TextSpan(
+                            text: context.t('quiz.introHighlight'),
+                            style: TextStyle(
+                              fontSize: 34,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xffFFBD19),
+                            ),
+                          ),
+                          TextSpan(
+                      text: context.t('quiz.introLine2'),
+                            style: TextStyle(
+                              fontSize: 34,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xff4B3425),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  SizedBox(height: 30 * fit),
+
+                  // Arrow Button
+                  GestureDetector(
+                    onTap: nextPage,
+                    child: Container(
+                      width: 102 * fit,
+                      height: 102 * fit,
+                      decoration: const BoxDecoration(
                         color: Color(0xff4B3425),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.arrow_forward,
+                        color: Colors.white,
+                        size: 35,
                       ),
                     ),
-                    TextSpan(
-                      text: "sharing",
-                      style: TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xffFFBD19),
-                      ),
-                    ),
-                    TextSpan(
-                      text: " a few things?",
-                      style: TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xff4B3425),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 30),
-
-              // Arrow Button
-              GestureDetector(
-                onTap: nextPage,
-                child: Container(
-                  width: 102,
-                  height: 102,
-                  decoration: const BoxDecoration(
-                    color: Color(0xff4B3425),
-                    shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.arrow_forward,
-                    color: Colors.white,
-                    size: 35,
-                  ),
-                ),
+                ],
               ),
-            ],
-          ),
-        ),
-      ],
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -324,8 +342,8 @@ class _QuizState extends State<Quiz> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "Quiz Time",
+              Text(
+                context.t('quiz.title'),
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
@@ -342,7 +360,10 @@ class _QuizState extends State<Quiz> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  "${index + 1} of 6",
+                  context.t('quiz.progress', {
+                    'current': '${index + 1}',
+                    'total': '6',
+                  }),
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -362,74 +383,83 @@ class _QuizState extends State<Quiz> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                ElevatedButton(
-                  onPressed: prevPage,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xff4B3425),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 12,
-                      horizontal: 30,
-                    ),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.arrow_back, color: Colors.white, size: 35),
-                      SizedBox(width: 15),
-                      Text(
-                        "Back",
-                        style: TextStyle(
-                          fontSize: 25,
-                          color: Color(0xffF7F4F2),
-                        ),
+                Flexible(
+                  child: ShrinkToFit(
+                    child: ElevatedButton(
+                    onPressed: prevPage,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xff4B3425),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 30,
                       ),
-                    ],
+                    ),
+                  child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.arrow_back, color: Colors.white, size: 35),
+                        SizedBox(width: 15),
+                        Text(
+                        context.t('quiz.back'),
+                          style: TextStyle(
+                            fontSize: 25,
+                            color: Color(0xffF7F4F2),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                ElevatedButton(
-                  onPressed: index == 5
-                      ? () => Navigator.pushAndRemoveUntil(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const MoodSelectorScreen(),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: ShrinkToFit(
+                    child: ElevatedButton(
+                    onPressed: index == 5
+                        ? () => Navigator.pushAndRemoveUntil(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const MoodSelectorScreen(),
+                            ),
+                            (route) => false,
+                          )
+                        : nextPage,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: index == 5
+                          ? const Color(0xff7B6BA8)
+                          : const Color(0xff4B3425),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 32,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                        index == 5 ? context.t('quiz.finish') : context.t('quiz.next'),
+                          style: const TextStyle(
+                            fontSize: 25,
+                            color: Color(0xffF7F4F2),
                           ),
-                          (route) => false,
-                        )
-                      : nextPage,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: index == 5
-                        ? const Color(0xff7B6BA8)
-                        : const Color(0xff4B3425),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 12,
-                      horizontal: 32,
+                        ),
+                        const SizedBox(width: 15),
+                        Icon(
+                          index == 5 ? Icons.check : Icons.arrow_forward,
+                          color: Colors.white,
+                          size: 35,
+                        ),
+                      ],
                     ),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        index == 5 ? "Finish" : "Next",
-                        style: const TextStyle(
-                          fontSize: 25,
-                          color: Color(0xffF7F4F2),
-                        ),
-                      ),
-                      const SizedBox(width: 15),
-                      Icon(
-                        index == 5 ? Icons.check : Icons.arrow_forward,
-                        color: Colors.white,
-                        size: 35,
-                      ),
-                    ],
-                  ),
+                ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 55),
+          SizedBox(height: fitHeight(context, 55)),
         ],
       ),
     );
@@ -438,24 +468,27 @@ class _QuizState extends State<Quiz> {
   Widget dobQuiz() {
     return quizContainer(
       index: 0,
-      child: Center(
+      child: FillScroll(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const Text(
-              "When were you born?",
-              style: TextStyle(
-                fontSize: 37,
-                fontWeight: FontWeight.bold,
-                color: Color(0xff4B3425),
+            ShrinkToFit(
+              alignment: Alignment.center,
+              child: Text(
+                context.t('quiz.dobTitle'),
+                style: TextStyle(
+                  fontSize: 37,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xff4B3425),
+                ),
               ),
             ),
 
             const SizedBox(height: 20),
 
-            const Text(
-              "We'd love to celebrate\nyour birthday!",
+            Text(
+              context.t('quiz.dobSubtitle'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 25,
@@ -470,158 +503,161 @@ class _QuizState extends State<Quiz> {
             Container(
               width: MediaQuery.of(context).size.width * 1,
               padding: const EdgeInsets.all(10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Day
-                  Container(
-                    width: 120,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(34),
-                      border: Border.all(
-                        color: const Color(0xffCCC4BE),
-                        width: 5,
-                      ),
-                    ),
-                    child: Container(
+              child: ShrinkToFit(
+                alignment: Alignment.center,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Day
+                    Container(
+                      width: 120,
+                      height: 80,
                       decoration: BoxDecoration(
-                        color: const Color(0xffF4F1EC),
-                        borderRadius: BorderRadius.circular(30),
+                        borderRadius: BorderRadius.circular(34),
                         border: Border.all(
-                          color: const Color(0xff5530E8),
-                          width: 1.5,
+                          color: const Color(0xffCCC4BE),
+                          width: 5,
                         ),
                       ),
-                      child: Center(
-                        child: TextField(
-                          textAlign: TextAlign.center,
-                          keyboardType: TextInputType.number,
-                          maxLength: 2,
-                          decoration: const InputDecoration(
-                            hintText: "DD",
-                            counterText: "",
-                            border: InputBorder.none,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xffF4F1EC),
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(
+                            color: const Color(0xff5530E8),
+                            width: 1.5,
                           ),
-                          style: const TextStyle(
-                            fontSize: 35,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xff4B3425),
+                        ),
+                        child: Center(
+                          child: TextField(
+                            textAlign: TextAlign.center,
+                            keyboardType: TextInputType.number,
+                            maxLength: 2,
+                            decoration: const InputDecoration(
+                              hintText: "DD",
+                              counterText: "",
+                              border: InputBorder.none,
+                            ),
+                            style: const TextStyle(
+                              fontSize: 35,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xff4B3425),
+                            ),
+                            onChanged: (value) {
+                              setState(() {
+                                day = int.tryParse(value) ?? day;
+                                _dobEntered = true;
+                              });
+                            },
                           ),
-                          onChanged: (value) {
-                            setState(() {
-                              day = int.tryParse(value) ?? day;
-                              _dobEntered = true;
-                            });
-                          },
                         ),
                       ),
                     ),
-                  ),
-
-                  const SizedBox(width: 14),
-
-                  // MONTH
-                  Container(
-                    width: 120,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(34),
-                      border: Border.all(
-                        color: const Color(0xffCCC4BE),
-                        width: 5,
-                      ),
-                    ),
-                    child: Container(
+  
+                    const SizedBox(width: 14),
+  
+                    // MONTH
+                    Container(
+                      width: 120,
+                      height: 80,
                       decoration: BoxDecoration(
-                        color: const Color(0xffF4F1EC),
-                        borderRadius: BorderRadius.circular(30),
+                        borderRadius: BorderRadius.circular(34),
                         border: Border.all(
-                          color: const Color(0xff5530E8),
-                          width: 1.5,
+                          color: const Color(0xffCCC4BE),
+                          width: 5,
                         ),
                       ),
-                      child: Center(
-                        child: TextField(
-                          textAlign: TextAlign.center,
-                          keyboardType: TextInputType.number,
-                          maxLength: 2,
-                          decoration: const InputDecoration(
-                            hintText: "MM",
-                            counterText: "",
-                            border: InputBorder.none,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xffF4F1EC),
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(
+                            color: const Color(0xff5530E8),
+                            width: 1.5,
                           ),
-                          style: const TextStyle(
-                            fontSize: 35,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xff4B3425),
+                        ),
+                        child: Center(
+                          child: TextField(
+                            textAlign: TextAlign.center,
+                            keyboardType: TextInputType.number,
+                            maxLength: 2,
+                            decoration: const InputDecoration(
+                              hintText: "MM",
+                              counterText: "",
+                              border: InputBorder.none,
+                            ),
+                            style: const TextStyle(
+                              fontSize: 35,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xff4B3425),
+                            ),
+                            onChanged: (value) {
+                              setState(() {
+                                month = int.tryParse(value) ?? month;
+                                _dobEntered = true;
+                              });
+                            },
                           ),
-                          onChanged: (value) {
-                            setState(() {
-                              month = int.tryParse(value) ?? month;
-                              _dobEntered = true;
-                            });
-                          },
                         ),
                       ),
                     ),
-                  ),
-
-                  const SizedBox(width: 14),
-
-                  // YEAR
-                  Container(
-                    width: 120,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(34),
-                      border: Border.all(
-                        color: const Color(0xffCCC4BE),
-                        width: 5,
-                      ),
-                    ),
-                    child: Container(
+  
+                    const SizedBox(width: 14),
+  
+                    // YEAR
+                    Container(
+                      width: 120,
+                      height: 80,
                       decoration: BoxDecoration(
-                        color: const Color(0xffF4F1EC),
-                        borderRadius: BorderRadius.circular(30),
+                        borderRadius: BorderRadius.circular(34),
                         border: Border.all(
-                          color: const Color(0xff5530E8),
-                          width: 1.5,
+                          color: const Color(0xffCCC4BE),
+                          width: 5,
                         ),
                       ),
-                      child: Center(
-                        child: TextField(
-                          textAlign: TextAlign.center,
-                          keyboardType: TextInputType.number,
-                          maxLength: 4,
-                          decoration: const InputDecoration(
-                            hintText: "YYYY",
-                            counterText: "",
-                            border: InputBorder.none,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xffF4F1EC),
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(
+                            color: const Color(0xff5530E8),
+                            width: 1.5,
                           ),
-                          style: const TextStyle(
-                            fontSize: 35,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xff4B3425),
+                        ),
+                        child: Center(
+                          child: TextField(
+                            textAlign: TextAlign.center,
+                            keyboardType: TextInputType.number,
+                            maxLength: 4,
+                          decoration: InputDecoration(
+                            hintText: context.t('quiz.dobYearHint'),
+                              counterText: "",
+                              border: InputBorder.none,
+                            ),
+                            style: const TextStyle(
+                              fontSize: 35,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xff4B3425),
+                            ),
+                            onChanged: (value) {
+                              setState(() {
+                                year = int.tryParse(value) ?? year;
+                                _dobEntered = true;
+                              });
+                            },
                           ),
-                          onChanged: (value) {
-                            setState(() {
-                              year = int.tryParse(value) ?? year;
-                              _dobEntered = true;
-                            });
-                          },
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
 
             const SizedBox(height: 60),
 
-            const Text(
-              "We'll celebrate with you!",
+            Text(
+              context.t('quiz.dobCelebrate'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 25,
@@ -639,11 +675,16 @@ class _QuizState extends State<Quiz> {
   Widget genderQuiz() {
     return singleChoiceQuiz(
       1,
-      "How do you describe yourself?",
-      ["Male", "Female", "Transgender", "Prefer not to say"],
+      context.t('quiz.genderTitle'),
+      [
+        context.t('quiz.genderMale'),
+        context.t('quiz.genderFemale'),
+        context.t('quiz.genderTrans'),
+        context.t('quiz.preferNotSay'),
+      ],
       gender,
       (v) => setState(() => gender = v),
-      subtitle: "Tell us a bit about you",
+      subtitle: context.t('quiz.genderSubtitle'),
     );
   }
 
@@ -651,13 +692,13 @@ class _QuizState extends State<Quiz> {
   Widget interestQuiz() {
     return multiChoiceQuiz(
       2,
-      "What kind of stories do you like?",
+      context.t('quiz.interestTitle'),
       [
-        "Calm & peaceful",
-        "Educational",
-        "Documentary",
-        "Science",
-        "Songs & music",
+        context.t('quiz.interestCalm'),
+        context.t('quiz.interestEdu'),
+        context.t('quiz.interestDoc'),
+        context.t('quiz.interestScience'),
+        context.t('quiz.interestMusic'),
       ],
       interests,
       (i) {
@@ -665,7 +706,7 @@ class _QuizState extends State<Quiz> {
           interests.contains(i) ? interests.remove(i) : interests.add(i);
         });
       },
-      subtitle: "Pick what sounds fun to you!\n(You can choose more than one)",
+      subtitle: context.t('quiz.interestSubtitle'),
     );
   }
 
@@ -673,11 +714,16 @@ class _QuizState extends State<Quiz> {
   Widget moodQuiz() {
     return singleChoiceQuiz(
       3,
-      "How are you feeling right now?",
-      ["Happy & excited", "Calm & okay", "A little sad", "Worried or scared"],
+      context.t('quiz.moodTitle'),
+      [
+        context.t('quiz.moodHappy'),
+        context.t('quiz.moodCalm'),
+        context.t('quiz.moodSad'),
+        context.t('quiz.moodWorried'),
+      ],
       mood,
       (v) => setState(() => mood = v),
-      subtitle: "There's no wrong answer.\nJust tell us honestly",
+      subtitle: context.t('quiz.moodSubtitle'),
     );
   }
 
@@ -685,18 +731,18 @@ class _QuizState extends State<Quiz> {
   Widget religionQuiz() {
     return singleChoiceQuiz(
       4,
-      "Do you have a faith or belief?",
+      context.t('quiz.religionTitle'),
       [
-        "Christian",
-        "Muslim",
-        "Buddhist",
-        "Hindu",
-        "Other",
-        "Prefer not to say",
+        context.t('quiz.relChristian'),
+        context.t('quiz.relMuslim'),
+        context.t('quiz.relBuddhist'),
+        context.t('quiz.relHindu'),
+        context.t('quiz.relOther'),
+        context.t('quiz.preferNotSay'),
       ],
       religion,
       (v) => setState(() => religion = v),
-      subtitle: "Totally optional.\nThis helps us customize your journey",
+      subtitle: context.t('quiz.religionSubtitle'),
     );
   }
 
@@ -711,8 +757,8 @@ class _QuizState extends State<Quiz> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             // Title
-            const Text(
-              "Your health journey",
+            Text(
+              context.t('quiz.healthTitle'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 35,
@@ -724,8 +770,8 @@ class _QuizState extends State<Quiz> {
             const SizedBox(height: 15),
 
             // Subtitle
-            const Text(
-              "Tell us about your health (all optional)",
+            Text(
+              context.t('quiz.healthSubtitle'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 22, color: Color(0xff6D6661)),
             ),
@@ -737,8 +783,8 @@ class _QuizState extends State<Quiz> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    "Type of cancer",
+                  Text(
+                    context.t('quiz.cancerType'),
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w600,
@@ -776,7 +822,7 @@ class _QuizState extends State<Quiz> {
                           fontWeight: FontWeight.w500,
                         ),
                         decoration: InputDecoration(
-                          hintText: "e.g., Leukemia, Lymphoma, etc.",
+                          hintText: context.t('quiz.cancerTypeHint'),
                           hintStyle: const TextStyle(
                             fontSize:
                                 22, // Hint text size (can be different from input)
@@ -806,8 +852,8 @@ class _QuizState extends State<Quiz> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    "What stage are you in?",
+                  Text(
+                    context.t('quiz.stageTitle'),
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w600,
@@ -818,13 +864,13 @@ class _QuizState extends State<Quiz> {
 
                   Column(
                     children: [
-                      _sideRadioOption(0, "Early"),
+                      _sideRadioOption(0, context.t('quiz.stageEarly')),
                       const SizedBox(height: 10),
-                      _sideRadioOption(1, "Advanced"),
+                      _sideRadioOption(1, context.t('quiz.stageAdvanced')),
                       const SizedBox(height: 10),
-                      _sideRadioOption(2, "In remission"),
+                      _sideRadioOption(2, context.t('quiz.stageRemission')),
                       const SizedBox(height: 10),
-                      _sideRadioOption(3, "Not sure"),
+                      _sideRadioOption(3, context.t('quiz.stageNotSure')),
                     ],
                   ),
                 ],
@@ -838,8 +884,8 @@ class _QuizState extends State<Quiz> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    "Current treatment",
+                  Text(
+                    context.t('quiz.treatmentTitle'),
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w600,
@@ -849,12 +895,12 @@ class _QuizState extends State<Quiz> {
                   const SizedBox(height: 15),
 
                   _radioOptionsList(
-                    title: "Current treatment",
+                    title: context.t('quiz.treatmentTitle'),
                     options: [
-                      "Chemotherapy",
-                      "Surgery",
-                      "Radiation",
-                      "None right now",
+                      context.t('quiz.treatChemo'),
+                      context.t('quiz.treatSurgery'),
+                      context.t('quiz.treatRadiation'),
+                      context.t('quiz.treatNone'),
                     ],
                     selectedValue: treatment,
                     onChanged: (value) {
@@ -915,12 +961,14 @@ class _QuizState extends State<Quiz> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w400,
-                color: isSelected ? Colors.white : const Color(0xff4B3425),
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w400,
+                  color: isSelected ? Colors.white : const Color(0xff4B3425),
+                ),
               ),
             ),
             Container(
