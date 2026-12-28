@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_app/Connect Doctor/currentAppointments.dart';
 import 'package:mobile_app/Connect%20Doctor/appointment_service.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class MyAppointmentScreen extends StatefulWidget {
   const MyAppointmentScreen({super.key, this.isReadOnly = false});
@@ -219,7 +220,12 @@ class _MyAppointmentScreenState extends State<MyAppointmentScreen> {
                     ),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
+                    padding: EdgeInsets.fromLTRB(
+                      12,
+                      14,
+                      12,
+                      16 + MediaQuery.paddingOf(context).bottom,
+                    ),
                     itemCount: visibleAppointments.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 19),
                     itemBuilder: (context, index) {
@@ -293,18 +299,18 @@ class _MyAppointmentScreenState extends State<MyAppointmentScreen> {
                                   children: [
                                     Text(
                                       appointment.doctorName,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: brownText,
-                                        fontSize: 20,
+                                        fontSize: fitWidth(context, 20),
                                         fontWeight: FontWeight.w800,
                                       ),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
                                       appointment.doctorSpecialty,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: subtitleText,
-                                        fontSize: 20,
+                                        fontSize: fitWidth(context, 20),
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),

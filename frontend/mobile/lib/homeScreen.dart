@@ -1,13 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile_app/signInScreen.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
+    final size = MediaQuery.sizeOf(context);
 
     return Scaffold(
       backgroundColor: const Color(0xFFEDE7F6),
@@ -24,7 +27,7 @@ class WelcomeScreen extends StatelessWidget {
               ),
               child: Image.asset(
                 'assets/cat.png',
-                height: 820,
+                height: math.min(820, (size.width + 100) * 820 / 530),
                 fit: BoxFit.contain,
               ),
             ),
@@ -41,35 +44,45 @@ class WelcomeScreen extends StatelessWidget {
               elevation: 4,
               shadowColor: Colors.black26,
               child: Container(
-                height: height * 0.48,
+                constraints: BoxConstraints(minHeight: size.height * 0.48),
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 44,
+                padding: EdgeInsets.fromLTRB(
+                  24,
+                  44,
+                  24,
+                  // phones with system buttons need more than the usual 44
+                  math.max(44, MediaQuery.paddingOf(context).bottom + 20),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Image.asset('assets/logo.png', height: 110),
+                    Image.asset(
+                      'assets/logo.png',
+                      height: fitHeight(context, 110),
+                      // drawn 72 wide from a sharper file
+                      scale: 480 / 72,
+                    ),
 
                     const SizedBox(height: 10),
 
                     // Title
-                    RichText(
-                      textAlign: TextAlign.center,
-                      text: TextSpan(
-                        style: GoogleFonts.urbanist(
-                          fontSize: 49,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF4B3425),
-                        ),
-                        children: [
-                          TextSpan(text: "Welcome to "),
-                          TextSpan(
-                            text: "Ayu!",
-                            style: TextStyle(color: Color(0xFFA18FFF)),
+                    ShrinkToFit(
+                      child: RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(
+                          style: GoogleFonts.urbanist(
+                            fontSize: 49,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF4B3425),
                           ),
-                        ],
+                          children: [
+                            TextSpan(text: "Welcome to "),
+                            TextSpan(
+                              text: "Ayu!",
+                              style: TextStyle(color: Color(0xFFA18FFF)),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
 
@@ -85,7 +98,7 @@ class WelcomeScreen extends StatelessWidget {
                       ),
                     ),
 
-                    const SizedBox(height: 70),
+                    SizedBox(height: fitHeight(context, 70)),
 
                     // Sign In
                     GestureDetector(
@@ -97,22 +110,24 @@ class WelcomeScreen extends StatelessWidget {
                           ),
                         );
                       },
-                      child: Text.rich(
-                        TextSpan(
-                          text: "Already have an account? ",
-                          style: GoogleFonts.urbanist(
-                            fontSize: 19,
-                            color: Color(0xFF4B3425),
-                          ),
-                          children: [
-                            TextSpan(
-                              text: "Sign In",
-                              style: TextStyle(
-                                color: Color(0xFFA18FFF),
-                                fontWeight: FontWeight.bold,
-                              ),
+                      child: ShrinkToFit(
+                        child: Text.rich(
+                          TextSpan(
+                            text: "Already have an account? ",
+                            style: GoogleFonts.urbanist(
+                              fontSize: 19,
+                              color: Color(0xFF4B3425),
                             ),
-                          ],
+                            children: [
+                              TextSpan(
+                                text: "Sign In",
+                                style: TextStyle(
+                                  color: Color(0xFFA18FFF),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

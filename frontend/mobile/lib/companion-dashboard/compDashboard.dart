@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 import 'package:intl/intl.dart';
 import '../dashboard_cache.dart';
 import '../Notification/notification.dart';
@@ -157,7 +158,9 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
 
     return Scaffold(
       backgroundColor: const Color(0xffF7F7F7),
+      extendBody: true,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Expanded(
@@ -264,12 +267,14 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
                                     : const AssetImage('assets/avatar.png'),
                               ),
                               const SizedBox(width: 8),
-                              Text(
-                                'Supporting $_patientName',
-                                style: const TextStyle(
-                                  color: Color(0xff7B6BA8),
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13,
+                              Flexible(
+                                child: Text(
+                                  'Supporting $_patientName',
+                                  style: const TextStyle(
+                                    color: Color(0xff7B6BA8),
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ),
                             ],
@@ -359,23 +364,27 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
                         const SizedBox(height: 15),
                         SizedBox(
                           height: 220,
-                          child: PageView.builder(
-                            controller: PageController(
-                              viewportFraction: 0.5,
-                              initialPage: 0,
+                          child: BleedRight(
+                            margin: 18,
+                            builder: (context, innerFraction) => PageView.builder(
+                              padEnds: false,
+                              controller: PageController(
+                                viewportFraction: 0.5 * innerFraction,
+                                initialPage: 0,
+                              ),
+                              onPageChanged: (index) {
+                                setState(() {
+                                  _currentPage = index % cards.length;
+                                });
+                              },
+                              itemBuilder: (context, index) {
+                                final item = cards[index % cards.length];
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 10),
+                                  child: _buildFeatureCard(item),
+                                );
+                              },
                             ),
-                            onPageChanged: (index) {
-                              setState(() {
-                                _currentPage = index % cards.length;
-                              });
-                            },
-                            itemBuilder: (context, index) {
-                              final item = cards[index % cards.length];
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 10),
-                                child: _buildFeatureCard(item),
-                              );
-                            },
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -453,7 +462,7 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
                         ),
                       ],
 
-                      const SizedBox(height: 10),
+                      const NavBarSpace(),
                     ],
                   ),
                 ),
@@ -464,8 +473,9 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
       ),
       bottomNavigationBar: SafeArea(
         top: false,
+        minimum: const EdgeInsets.only(bottom: 14),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Container(
             height: 68,
             decoration: BoxDecoration(
@@ -473,7 +483,7 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
               borderRadius: BorderRadius.circular(34),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0xff2F2146),
+                  color: Color(0x332F2146),
                   blurRadius: 18,
                   offset: Offset(0, 8),
                 ),
@@ -560,9 +570,11 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
               children: [
                 Icon(item['icon'] as IconData, color: Colors.white),
                 const SizedBox(width: 7),
-                Text(
-                  item['title'] as String,
-                  style: const TextStyle(color: Colors.white),
+                Expanded(
+                  child: Text(
+                    item['title'] as String,
+                    style: const TextStyle(color: Colors.white),
+                  ),
                 ),
               ],
             ),
@@ -585,38 +597,42 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: const Color(0xffF2F5EB),
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: Icon(
-                  item.type == 'Injection'
-                      ? Icons.vaccines_outlined
-                      : Icons.medication_outlined,
-                  color: const Color(0xff9BB068),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.name,
-                    style: TextStyle(
-                      decoration: isTaken
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
-                    ),
+          Expanded(
+            child: Row(
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: const Color(0xffF2F5EB),
+                    borderRadius: BorderRadius.circular(25),
                   ),
-                  Text(item.scheduledTime),
-                ],
-              ),
-            ],
+                  child: Icon(
+                    item.type == 'Injection'
+                        ? Icons.vaccines_outlined
+                        : Icons.medication_outlined,
+                    color: const Color(0xff9BB068),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.name,
+                        style: TextStyle(
+                          decoration: isTaken
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
+                        ),
+                      ),
+                      Text(item.scheduledTime),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           // Read-only status indicator
           isTaken
@@ -655,47 +671,51 @@ class _CompanionDashboardState extends State<CompanionDashboard> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: const Color(0xffFFF3D4),
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: const Icon(
-                  Icons.check_circle_outline,
-                  color: Color(0xffFFDB8F),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    task.title,
-                    style: TextStyle(
-                      decoration: isDone
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
-                    ),
+          Expanded(
+            child: Row(
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: const Color(0xffFFF3D4),
+                    borderRadius: BorderRadius.circular(25),
                   ),
-                  Row(
+                  child: const Icon(
+                    Icons.check_circle_outline,
+                    color: Color(0xffFFDB8F),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.access_time,
-                          size: 14, color: Color(0xff9B8A7E)),
-                      const SizedBox(width: 4),
                       Text(
-                        task.time,
-                        style: const TextStyle(
-                            color: Color(0xff9B8A7E), fontSize: 13),
+                        task.title,
+                        style: TextStyle(
+                          decoration: isDone
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          const Icon(Icons.access_time,
+                              size: 14, color: Color(0xff9B8A7E)),
+                          const SizedBox(width: 4),
+                          Text(
+                            task.time,
+                            style: const TextStyle(
+                                color: Color(0xff9B8A7E), fontSize: 13),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
           isDone
               ? Container(

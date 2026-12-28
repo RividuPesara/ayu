@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:mobile_app/Mood Journal/journalEntryScreen.dart';
 import 'package:mobile_app/Mood Journal/mood_journal_service.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 const Color screenBg = Color(0xFFF4F4F4);
 const Color textDark = Color(0xFF4B3425);
@@ -425,31 +426,42 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
                               ),
                             ],
                           ),
-                          const Spacer(),
-                          Center(
-                            child: Text(
-                              '$_activeDaysCount/365',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 72,
-                                fontWeight: FontWeight.w800,
-                                height: 1,
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              child: ShrinkToFit(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                      Center(
+                                        child: Text(
+                                          '$_activeDaysCount/365',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: fitHeight(context, 72),
+                                            fontWeight: FontWeight.w800,
+                                            height: 1,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      const Center(
+                                        child: Text(
+                                          'Active journal days this year.',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 23,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          const Center(
-                            child: Text(
-                              'Active journal days this year.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 23,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 175),
+                          SizedBox(height: fitHeight(context, 175)),
                         ],
                       ),
                     ),
@@ -477,13 +489,17 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
-                                'All Journals',
-                                style: TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w800,
-                                  color: textDark,
+                              Flexible(
+                                child: ShrinkToFit(
+                                child: const Text(
+                                  'All Journals',
+                                  style: TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w800,
+                                    color: textDark,
+                                  ),
                                 ),
+                              ),
                               ),
                               _buildSortPill(),
                             ],
@@ -595,6 +611,7 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
     return ListView.separated(
       controller: _scrollController,
       scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
       itemCount: itemCount,
       separatorBuilder: (_, __) => const SizedBox(width: 14),
       itemBuilder: (context, index) {
@@ -642,6 +659,7 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
   Widget _buildJournalSkeleton() {
     return ListView.separated(
       scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
       itemCount: 4,
       separatorBuilder: (_, __) => const SizedBox(width: 14),
       itemBuilder: (context, index) {
@@ -654,13 +672,15 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                height: 170,
-                width: 200,
-                margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE3DAD3),
-                  borderRadius: BorderRadius.circular(14),
+              Flexible(
+                child: Container(
+                  height: 170,
+                  width: 200,
+                  margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE3DAD3),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
               ),
               Padding(
@@ -864,17 +884,19 @@ class JournalCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              height: 170,
-              width: 200,
-              margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: cardColor,
-                borderRadius: BorderRadius.circular(14),
+            Flexible(
+              child: Container(
+                height: 170,
+                width: 200,
+                margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                alignment: Alignment.topLeft,
+                child: Icon(moodIcon, color: Colors.white, size: 22),
               ),
-              alignment: Alignment.topLeft,
-              child: Icon(moodIcon, color: Colors.white, size: 22),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),

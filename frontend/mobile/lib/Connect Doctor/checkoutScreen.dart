@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_app/Connect%20Doctor/paymentScreen.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class CheckoutPage extends StatelessWidget {
   const CheckoutPage({
@@ -31,181 +32,183 @@ class CheckoutPage extends StatelessWidget {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 50),
-
-              // Back button
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Color(0xFF4B3425).withOpacity(0.8),
-                    width: 1,
-                  ),
-                ),
-                child: IconButton(
-                  padding: EdgeInsets.zero,
-                  icon: const Icon(
-                    Icons.arrow_back_ios_new,
-                    size: 16,
-                    color: brown,
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).maybePop();
-                  },
-                ),
-              ),
-
-              const SizedBox(height: 25),
-
-              // Title
-              const Text(
-                'Check Out',
-                style: TextStyle(
-                  fontSize: 36,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF4B3425),
-                  height: 1,
-                ),
-              ),
-
-              const SizedBox(height: 18),
-
-              const Text(
-                'Please check the details before proceeding to the payment',
-                style: TextStyle(
-                  fontSize: 18,
-                  color: Color(0xFF3F3F3F),
-                  height: 1.5,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-
-              const SizedBox(height: 22),
-
-              Divider(color: Colors.grey.shade300, thickness: 1),
-
-              const SizedBox(height: 14),
-
-              _DetailRow(label: 'Doctor', value: doctorName, boldValue: true),
-              const SizedBox(height: 18),
-
-              _DetailRow(label: 'Speciality', value: doctorSpecialty),
-              const SizedBox(height: 18),
-
-              _DetailRow(label: 'Date', value: dateLabel),
-              const SizedBox(height: 18),
-
-              _DetailRow(label: 'Time', value: timeLabel),
-              const SizedBox(height: 58),
-
-              const Text(
-                "Payment Details",
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 18),
-
-              const _DetailRow(
-                label: 'Doctor Fee',
-                value: 'LKR 1000.00',
-                boldValue: true,
-              ),
-
-              const SizedBox(height: 18),
-
-              const _DetailRow(
-                label: 'Booking Fee',
-                value: 'LKR 300.00',
-                boldValue: true,
-              ),
-
-              const SizedBox(height: 9),
-
-              Divider(color: Colors.grey.shade400, thickness: 1.5),
-
-              const SizedBox(height: 8),
-
-              Row(
-                children: [
-                  const SizedBox(
-                    width: 110,
-                    child: Text(
-                      'Total Fee',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF7A7A7A),
-                      ),
+          child: FillScroll(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: fitHeight(context, 50)),
+  
+                // Back button
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Color(0xFF4B3425).withOpacity(0.8),
+                      width: 1,
                     ),
                   ),
-                  const Spacer(),
-                  const Text(
-                    'LKR 1300.00',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF4A3328),
+                  child: IconButton(
+                    padding: EdgeInsets.zero,
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new,
+                      size: 16,
+                      color: brown,
                     ),
+                    onPressed: () {
+                      Navigator.of(context).maybePop();
+                    },
                   ),
-                ],
-              ),
-
-              const SizedBox(height: 12),
-
-              Column(
-                children: [
-                  Divider(color: Colors.grey.shade400, thickness: 1, height: 0),
-                  Divider(color: Colors.grey.shade400, thickness: 1),
-                ],
-              ),
-
-              const Spacer(),
-
-              // Button
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => PaymentScreen(
-                          doctorName: doctorName,
-                          doctorSpecialty: doctorSpecialty,
-                          doctorUid: doctorUid,
-                          dateKey: dateKey,
-                          dateLabel: dateLabel,
-                          timeValue: timeValue,
-                          timeLabel: timeLabel,
+                ),
+  
+                const SizedBox(height: 25),
+  
+                // Title
+                const Text(
+                  'Check Out',
+                  style: TextStyle(
+                    fontSize: 36,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF4B3425),
+                    height: 1,
+                  ),
+                ),
+  
+                const SizedBox(height: 18),
+  
+                const Text(
+                  'Please check the details before proceeding to the payment',
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: Color(0xFF3F3F3F),
+                    height: 1.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+  
+                const SizedBox(height: 22),
+  
+                Divider(color: Colors.grey.shade300, thickness: 1),
+  
+                const SizedBox(height: 14),
+  
+                _DetailRow(label: 'Doctor', value: doctorName, boldValue: true),
+                const SizedBox(height: 18),
+  
+                _DetailRow(label: 'Speciality', value: doctorSpecialty),
+                const SizedBox(height: 18),
+  
+                _DetailRow(label: 'Date', value: dateLabel),
+                const SizedBox(height: 18),
+  
+                _DetailRow(label: 'Time', value: timeLabel),
+                SizedBox(height: fitHeight(context, 58)),
+  
+                const Text(
+                  "Payment Details",
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 18),
+  
+                const _DetailRow(
+                  label: 'Doctor Fee',
+                  value: 'LKR 1000.00',
+                  boldValue: true,
+                ),
+  
+                const SizedBox(height: 18),
+  
+                const _DetailRow(
+                  label: 'Booking Fee',
+                  value: 'LKR 300.00',
+                  boldValue: true,
+                ),
+  
+                const SizedBox(height: 9),
+  
+                Divider(color: Colors.grey.shade400, thickness: 1.5),
+  
+                const SizedBox(height: 8),
+  
+                Row(
+                  children: [
+                    const SizedBox(
+                      width: 110,
+                      child: Text(
+                        'Total Fee',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF7A7A7A),
                         ),
                       ),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFF4B3425),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
                     ),
-                  ),
-                  child: const Text(
-                    'Continue to Payment',
-                    style: TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
+                    const Spacer(),
+                    const Text(
+                      'LKR 1300.00',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF4A3328),
+                      ),
+                    ),
+                  ],
+                ),
+  
+                const SizedBox(height: 12),
+  
+                Column(
+                  children: [
+                    Divider(color: Colors.grey.shade400, thickness: 1, height: 0),
+                    Divider(color: Colors.grey.shade400, thickness: 1),
+                  ],
+                ),
+  
+                const Spacer(),
+  
+                // Button
+                SizedBox(
+                  width: double.infinity,
+                  height: 56,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => PaymentScreen(
+                            doctorName: doctorName,
+                            doctorSpecialty: doctorSpecialty,
+                            doctorUid: doctorUid,
+                            dateKey: dateKey,
+                            dateLabel: dateLabel,
+                            timeValue: timeValue,
+                            timeLabel: timeLabel,
+                          ),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Color(0xFF4B3425),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                    ),
+                    child: const Text(
+                      'Continue to Payment',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
-              ),
-
-              const SizedBox(height: 75),
-            ],
+  
+                SizedBox(height: fitHeight(context, 75)),
+              ],
+            ),
           ),
         ),
       ),
@@ -233,22 +236,26 @@ class _DetailRow extends StatelessWidget {
       children: [
         SizedBox(
           width: 110,
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 18,
-              color: textGrey,
-              fontWeight: FontWeight.w900,
+          child: ShrinkToFit(
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 18,
+                color: textGrey,
+                fontWeight: FontWeight.w900,
+              ),
             ),
           ),
         ),
-        const Spacer(),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: boldValue ? FontWeight.w700 : FontWeight.w400,
-            color: darkText,
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: boldValue ? FontWeight.w700 : FontWeight.w400,
+              color: darkText,
+            ),
           ),
         ),
       ],

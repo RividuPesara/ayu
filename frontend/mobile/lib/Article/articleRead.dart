@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 import 'article_service.dart';
 
 class ArticleRead extends StatelessWidget {
@@ -127,6 +128,7 @@ class ArticleRead extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   _buildContent(article.content, article.contentImages),
+                  const NavBarSpace(),
                 ],
               ),
             ),

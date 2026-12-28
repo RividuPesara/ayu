@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:mobile_app/core/auth/auth_service.dart';
 import 'onboardingQuiz.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class OtpScreen extends StatefulWidget {
   final AuthOtpSession session;
@@ -68,127 +71,129 @@ class _OtpScreenState extends State<OtpScreen> {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 10),
-
-              // Header
-              Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Color(0xFF4B3425)),
+          child: FillScroll(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 10),
+  
+                // Header
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Color(0xFF4B3425)),
+                        ),
+                        child: const Icon(Icons.arrow_back, size: 18),
                       ),
-                      child: const Icon(Icons.arrow_back, size: 18),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Text(
-                    "OTP Setup",
+                    const SizedBox(width: 12),
+                    const Text(
+                      "OTP Setup",
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF4B3425),
+                      ),
+                    ),
+                  ],
+                ),
+  
+                SizedBox(height: fitHeight(context, 90)),
+  
+                const Center(
+                  child: Text(
+                    "Enter 6 digit OTP Code",
                     style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 27,
+                      fontWeight: FontWeight.w900,
                       color: Color(0xFF4B3425),
                     ),
                   ),
-                ],
-              ),
-
-              const SizedBox(height: 90),
-
-              const Center(
-                child: Text(
-                  "Enter 6 digit OTP Code",
-                  style: TextStyle(
-                    fontSize: 27,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF4B3425),
-                  ),
                 ),
-              ),
-
-              const SizedBox(height: 12),
-
-              const Center(
-                child: Text(
-                  "An OTP has been sent to your number",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.black54,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 60),
-
-              // OTP Input Boxes
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: List.generate(otpLength, (index) => otpBox(index)),
-              ),
-
-              const SizedBox(height: 60),
-
-              // Continue Button
-              GestureDetector(
-                onTap: () {
-                  _handleVerify(context);
-                },
-                child: Container(
-                  width: double.infinity,
-                  height: 55,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF4B3425),
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      "Continue  →",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              const Spacer(),
-
-              const Center(
-                child: Text.rich(
-                  TextSpan(
-                    text: "Didn't receive the OTP? ",
+  
+                const SizedBox(height: 12),
+  
+                const Center(
+                  child: Text(
+                    "An OTP has been sent to your number",
+                    textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.black54,
                       fontSize: 16,
+                      color: Colors.black54,
                       fontWeight: FontWeight.w800,
                     ),
-                    children: [
-                      TextSpan(
-                        text: "Re-send.",
-                        style: TextStyle(
-                          color: Color(0xFFFE814B),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
                   ),
                 ),
-              ),
-
-              const SizedBox(height: 80),
-            ],
+  
+                SizedBox(height: fitHeight(context, 60)),
+  
+                // OTP Input Boxes
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: List.generate(otpLength, (index) => otpBox(index)),
+                ),
+  
+                SizedBox(height: fitHeight(context, 60)),
+  
+                // Continue Button
+                GestureDetector(
+                  onTap: () {
+                    _handleVerify(context);
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    height: 55,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF4B3425),
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        "Continue  →",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+  
+                const Spacer(),
+  
+                const Center(
+                  child: Text.rich(
+                    TextSpan(
+                      text: "Didn't receive the OTP? ",
+                      style: TextStyle(
+                        color: Colors.black54,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      children: [
+                        TextSpan(
+                          text: "Re-send.",
+                          style: TextStyle(
+                            color: Color(0xFFFE814B),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+  
+                SizedBox(height: fitHeight(context, 80)),
+              ],
+            ),
           ),
         ),
       ),
@@ -231,6 +236,9 @@ class _OtpScreenState extends State<OtpScreen> {
 
   // OTP Box Widget
   Widget otpBox(int index) {
+    final rowWidth = MediaQuery.sizeOf(context).width - 40;
+    final boxWidth = math.min(50.0, rowWidth / otpLength - 7);
+
     return AnimatedBuilder(
       animation: focusNodes[index],
       builder: (context, child) {
@@ -238,7 +246,7 @@ class _OtpScreenState extends State<OtpScreen> {
         bool isFocused = focusNodes[index].hasFocus;
 
         return Container(
-          width: 50,
+          width: boxWidth,
           height: 56,
           decoration: BoxDecoration(
             color: isFocused ? const Color(0xFF7B6BA8) : Colors.white,

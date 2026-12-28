@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_app/Mood Journal/mood_journal_service.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class NewJournalEntryPage extends StatefulWidget {
   const NewJournalEntryPage({super.key});
@@ -39,10 +41,10 @@ class _NewJournalEntryPageState extends State<NewJournalEntryPage> {
   static const int _maxChars = 300;
 
   final List<String> moodImages = [
-    "assets/faces/sad.png",
+    "assets/faces/sad.svg",
     "assets/faces/anxiety.png",
-    "assets/faces/normal.png",
-    "assets/faces/happy.png",
+    "assets/faces/normal.svg",
+    "assets/faces/happy.svg",
   ];
 
   final List<Color> moodShadowColors = [
@@ -247,7 +249,9 @@ class _NewJournalEntryPageState extends State<NewJournalEntryPage> {
             width: 70,
             height: 70,
             child: ClipOval(
-              child: Image.asset(moodImages[index], fit: BoxFit.contain),
+              child: moodImages[index].endsWith('.svg')
+                  ? SvgPicture.asset(moodImages[index], fit: BoxFit.contain)
+                  : Image.asset(moodImages[index], fit: BoxFit.contain),
             ),
           ),
         ),
@@ -321,13 +325,15 @@ class _NewJournalEntryPageState extends State<NewJournalEntryPage> {
                       ),
                     ),
                     const SizedBox(width: 15),
-                    const Text(
-                      "New Journal Entry",
-                      style: TextStyle(
-                        fontSize: 25,
-                        fontFamily: 'Urbanist',
-                        fontWeight: FontWeight.w700,
-                        color: brown,
+                    Flexible(
+                      child: const Text(
+                        "New Journal Entry",
+                        style: TextStyle(
+                          fontSize: 25,
+                          fontFamily: 'Urbanist',
+                          fontWeight: FontWeight.w700,
+                          color: brown,
+                        ),
                       ),
                     ),
                   ],
@@ -408,22 +414,24 @@ class _NewJournalEntryPageState extends State<NewJournalEntryPage> {
                 ),
                 const SizedBox(height: 12),
 
-                Row(
-                  children: List.generate(moodImages.length, (index) {
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          selectedMood = index;
-                        });
-                      },
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                          right: index == moodImages.length - 1 ? 0 : 18,
+                ShrinkToFit(
+                  child: Row(
+                    children: List.generate(moodImages.length, (index) {
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            selectedMood = index;
+                          });
+                        },
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            right: index == moodImages.length - 1 ? 0 : 18,
+                          ),
+                          child: moodImage(index, selectedMood == index),
                         ),
-                        child: moodImage(index, selectedMood == index),
-                      ),
-                    );
-                  }),
+                      );
+                    }),
+                  ),
                 ),
 
                 const SizedBox(height: 24),

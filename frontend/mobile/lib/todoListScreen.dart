@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'Todo List/task_service.dart';
 import 'Notification/local_notification_scheduler.dart';
 import 'dashboard_cache.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 void main() {
   runApp(const MyApp());
@@ -150,6 +151,7 @@ class _ToDoListState extends State<ToDoList> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
+              scrollable: true,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
@@ -250,7 +252,7 @@ class _ToDoListState extends State<ToDoList> {
                             selectedTime != null
                                 ? selectedTime!.format(context)
                                 : "Select Time",
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Color(0xff605D62),
                               fontSize: 16,
                             ),
@@ -405,6 +407,8 @@ class _ToDoListState extends State<ToDoList> {
     List<DateTime> week = getCurrentWeek();
 
     return Scaffold(
+      // the keyboard only belongs to the add task dialog
+      resizeToAvoidBottomInset: false,
       backgroundColor: const Color(0xFFF5F5F5),
       body: SafeArea(
         child: Padding(
@@ -413,7 +417,7 @@ class _ToDoListState extends State<ToDoList> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header
-              const SizedBox(height: 18),
+              SizedBox(height: fitHeight(context, 18)),
               GestureDetector(
                 onTap: () => Navigator.pop(context),
                 child: Container(
@@ -434,12 +438,14 @@ class _ToDoListState extends State<ToDoList> {
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
-                "Weekly Tasks",
-                style: TextStyle(
-                  fontSize: 50,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xff4B3425),
+              ShrinkToFit(
+                child: Text(
+                  "Weekly Tasks",
+                  style: TextStyle(
+                    fontSize: fitHeight(context, 50, min: 0.7),
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xff4B3425),
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
@@ -447,12 +453,13 @@ class _ToDoListState extends State<ToDoList> {
                 "Your path to balance, outlined day by day.\nTake a breath and focus on what matters.",
                 style: TextStyle(color: Color(0xff6D6661), fontSize: 17),
               ),
-              const SizedBox(height: 30),
+              SizedBox(height: fitHeight(context, 30)),
               // Week view
               SizedBox(
                 height: 84,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
                   itemCount: week.length,
                   itemBuilder: (context, index) {
                     DateTime date = week[index];
@@ -515,7 +522,7 @@ class _ToDoListState extends State<ToDoList> {
                   },
                 ),
               ),
-              const SizedBox(height: 50),
+              SizedBox(height: fitHeight(context, 50)),
               // Today Task Heading
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

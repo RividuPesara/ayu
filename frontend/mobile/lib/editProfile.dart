@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -271,7 +272,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Stack(
       children: [
         Container(
-          height: 250,
+          height: math.min(250, 214 + MediaQuery.paddingOf(context).top),
           width: double.infinity,
           decoration: const BoxDecoration(
             color: brown,
@@ -313,6 +314,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               const SizedBox(height: 12),
               Text(
                 _profile?.fullName ?? '',
+                textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: textDark,
                   fontSize: 25,

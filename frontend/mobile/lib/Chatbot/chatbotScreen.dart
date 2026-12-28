@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 import 'histroyScreen.dart';
 import 'chatbot_service.dart' as api;
 import 'package:speech_to_text/speech_to_text.dart' as stt;
@@ -364,9 +365,11 @@ class _ChatbotState extends State<Chatbot> {
                       ),
                       fixedSize: const Size(95, 54),
                     ),
-                    child: const Text(
-                      'Chat',
-                      style: TextStyle(color: Colors.white, fontSize: 19),
+                    child: const ShrinkToFit(
+                      child: Text(
+                        'Chat',
+                        style: TextStyle(color: Colors.white, fontSize: 19),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -383,9 +386,11 @@ class _ChatbotState extends State<Chatbot> {
                       ),
                       fixedSize: const Size(110, 54),
                     ),
-                    child: const Text(
-                      'History',
-                      style: TextStyle(color: Color(0xff3727AB), fontSize: 19),
+                    child: const ShrinkToFit(
+                      child: Text(
+                        'History',
+                        style: TextStyle(color: Color(0xff3727AB), fontSize: 19),
+                      ),
                     ),
                   ),
                 ],
@@ -399,7 +404,12 @@ class _ChatbotState extends State<Chatbot> {
             else if (messages.isEmpty)
               Expanded(
                 child: Center(
-                  child: Image.asset('assets/logo.png', height: 120),
+                  child: Image.asset(
+                    'assets/logo.png',
+                    height: 120,
+                    // drawn 72 wide from a sharper file
+                    scale: 480 / 72,
+                  ),
                 ),
               )
             else

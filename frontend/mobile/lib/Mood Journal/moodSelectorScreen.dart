@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_app/Mood Journal/mood_journal_service.dart';
 import 'package:mobile_app/Notification/local_notification_scheduler.dart';
 import 'package:mobile_app/dashboardScreen.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class MoodSelectorScreen extends StatefulWidget {
   const MoodSelectorScreen({super.key});
@@ -243,85 +244,105 @@ class _MoodSelectorScreenState extends State<MoodSelectorScreen> {
                     ],
                   ),
                 ),
-                SizedBox(height: screenHeight * 0.05),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 32),
-                  child: Text(
-                    'How would you\ndescribe your mood?',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 34,
-                      height: 1.25,
-                      fontFamily: 'Urbanist',
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF5A4032),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 40),
-                Text(
-                  mood.description,
-                  style: const TextStyle(
-                    fontSize: 26,
-                    color: Color(0xFF7A675D),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 48),
-                Transform.translate(
-                  offset: const Offset(0, -18),
-                  child: _CenterMoodFace(
-                    key: ValueKey(selectedMoodIndex),
-                    faceType: mood.faceType,
-                    index: selectedMoodIndex,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Transform.translate(
-                  offset: const Offset(0, -18),
-                  child: const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: 50,
-                    color: Color(0xFFB4AAA4),
-                  ),
-                ),
-                Transform.translate(
-                  offset: const Offset(0, -10),
-                  child: SizedBox(
-                    width: 170,
-                    height: 48,
-                    child: ElevatedButton(
-                      onPressed: _isSubmittingPulse
-                          ? null
-                          : _submitPulseAndContinue,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF4B3425),
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Flexible(
+                        child: ShrinkToFit(
+                          alignment: Alignment.topCenter,
+                          child: SizedBox(
+                            // wide enough for the title to keep its two lines
+                            width: math.max(screenWidth, 448),
+                            child: Column(
+                              children: [
+                                SizedBox(height: screenHeight * 0.05),
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 32),
+                                  child: Text(
+                                    'How would you\ndescribe your mood?',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 34,
+                                      height: 1.25,
+                                      fontFamily: 'Urbanist',
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF5A4032),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 40),
+                                Text(
+                                  mood.description,
+                                  style: const TextStyle(
+                                    fontSize: 26,
+                                    color: Color(0xFF7A675D),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 48),
+                                Transform.translate(
+                                  offset: const Offset(0, -18),
+                                  child: _CenterMoodFace(
+                                    key: ValueKey(selectedMoodIndex),
+                                    faceType: mood.faceType,
+                                    index: selectedMoodIndex,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Transform.translate(
+                                  offset: const Offset(0, -18),
+                                  child: const Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    size: 50,
+                                    color: Color(0xFFB4AAA4),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
-                      child: _isSubmittingPulse
-                          ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                          : const Text(
-                        'Let’s Check In',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
+                      Transform.translate(
+                        offset: const Offset(0, -10),
+                        child: SizedBox(
+                          width: 170,
+                          height: 48,
+                          child: ElevatedButton(
+                            onPressed: _isSubmittingPulse
+                                ? null
+                                : _submitPulseAndContinue,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF4B3425),
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(28),
+                              ),
+                            ),
+                            child: _isSubmittingPulse
+                                ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                                : const ShrinkToFit(
+                              child: Text(
+                                'Let’s Check In',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
-                const Spacer(),
                 SizedBox(
                   width: wheelWidth,
                   height: wheelHeight,

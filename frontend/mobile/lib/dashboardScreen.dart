@@ -19,6 +19,7 @@ import 'Todo List/task_service.dart';
 import 'Companion/companionInviteScreen.dart';
 import 'Donation/donationEntryScreen.dart';
 import 'videoRecommendations.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
@@ -274,8 +275,9 @@ class _DashboardState extends State<Dashboard> with RouteAware {
 
     return Scaffold(
       backgroundColor: const Color(0xffF7F7F7),
-
+      extendBody: true,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Expanded(
@@ -357,15 +359,19 @@ class _DashboardState extends State<Dashboard> with RouteAware {
 
                           const SizedBox(width: 10),
 
-                          Text(
-                            _fullName.isEmpty
-                                ? 'Hi there!'
-                                : 'Hi there, ${_fullName.split(' ').first}!',
-                            style: const TextStyle(
-                              fontSize: 35,
-                              color: Color(0xff4B3425),
-                              fontWeight: FontWeight.w600,
+                          Expanded(
+                            child: ShrinkToFit(
+                            child: Text(
+                              _fullName.isEmpty
+                                  ? 'Hi there!'
+                                  : 'Hi there, ${_fullName.split(' ').first}!',
+                              style: const TextStyle(
+                                fontSize: 35,
+                                color: Color(0xff4B3425),
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
+                          ),
                           ),
                         ],
                       ),
@@ -431,30 +437,34 @@ class _DashboardState extends State<Dashboard> with RouteAware {
 
                       SizedBox(
                         height: 220,
-                        child: PageView.builder(
-                          controller: PageController(
-                            viewportFraction: 0.5,
-                            initialPage: 0,
+                        child: BleedRight(
+                          margin: 18,
+                          builder: (context, innerFraction) => PageView.builder(
+                            padEnds: false,
+                            controller: PageController(
+                              viewportFraction: 0.5 * innerFraction,
+                              initialPage: 0,
+                            ),
+                            onPageChanged: (index) {
+                              setState(() {
+                                _currentPage = index % needCards.length;
+                              });
+                            },
+                            itemBuilder: (context, index) {
+                              final item = needCards[index % needCards.length];
+  
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 10),
+                                child: buildNeedCard(
+                                  item["title"],
+                                  item["image"],
+                                  item["color"],
+                                  item["icon"],
+                                  item["onTap"] as Function(BuildContext),
+                                ),
+                              );
+                            },
                           ),
-                          onPageChanged: (index) {
-                            setState(() {
-                              _currentPage = index % needCards.length;
-                            });
-                          },
-                          itemBuilder: (context, index) {
-                            final item = needCards[index % needCards.length];
-
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 10),
-                              child: buildNeedCard(
-                                item["title"],
-                                item["image"],
-                                item["color"],
-                                item["icon"],
-                                item["onTap"] as Function(BuildContext),
-                              ),
-                            );
-                          },
                         ),
                       ),
 
@@ -598,6 +608,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
                           }
                           return SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
+                            clipBehavior: Clip.none,
                             child: Row(
                               children: articles.asMap().entries.map((entry) {
                                 final index = entry.key;
@@ -630,7 +641,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
                         },
                       ),
 
-                      const SizedBox(height: 10),
+                      const NavBarSpace(),
                     ],
                   ),
                 ),
@@ -648,7 +659,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: Color(0xff2F2146),
+              color: Color(0x332F2146),
               blurRadius: 18,
               offset: Offset(0, 8),
             ),
@@ -670,8 +681,9 @@ class _DashboardState extends State<Dashboard> with RouteAware {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: SafeArea(
         top: false,
+        minimum: const EdgeInsets.only(bottom: 14),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Container(
             height: 68,
             decoration: BoxDecoration(
@@ -679,7 +691,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
               borderRadius: BorderRadius.circular(34),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xff2F2146),
+                  color: const Color(0x332F2146),
                   blurRadius: 18,
                   offset: const Offset(0, 8),
                 ),
@@ -779,7 +791,9 @@ class _DashboardState extends State<Dashboard> with RouteAware {
               children: [
                 Icon(icon, color: Colors.white),
                 const SizedBox(width: 7),
-                Text(title, style: const TextStyle(color: Colors.white)),
+                Expanded(
+                  child: Text(title, style: const TextStyle(color: Colors.white)),
+                ),
               ],
             ),
             Expanded(child: Image.asset(image)),
@@ -830,38 +844,42 @@ class _DashboardState extends State<Dashboard> with RouteAware {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: const Color(0xffF2F5EB),
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: Icon(
-                  item.type == 'Injection'
-                      ? Icons.vaccines_outlined
-                      : Icons.medication_outlined,
-                  color: const Color(0xff9BB068),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.name,
-                    style: TextStyle(
-                      decoration: isTaken
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
-                    ),
+          Expanded(
+            child: Row(
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: const Color(0xffF2F5EB),
+                    borderRadius: BorderRadius.circular(25),
                   ),
-                  Text(item.scheduledTime),
-                ],
-              ),
-            ],
+                  child: Icon(
+                    item.type == 'Injection'
+                        ? Icons.vaccines_outlined
+                        : Icons.medication_outlined,
+                    color: const Color(0xff9BB068),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.name,
+                        style: TextStyle(
+                          decoration: isTaken
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
+                        ),
+                      ),
+                      Text(item.scheduledTime),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           GestureDetector(
             onTap: isTaken ? null : () => _markTaken(item),
@@ -927,43 +945,47 @@ class _DashboardState extends State<Dashboard> with RouteAware {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: const Color(0xffFFF3D4),
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: const Icon(
-                  Icons.check_circle_outline,
-                  color: Color(0xffFFDB8F),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    task.title,
-                    style: TextStyle(
-                      decoration: isDone ? TextDecoration.lineThrough : TextDecoration.none,
-                    ),
+          Expanded(
+            child: Row(
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: const Color(0xffFFF3D4),
+                    borderRadius: BorderRadius.circular(25),
                   ),
-                  Row(
+                  child: const Icon(
+                    Icons.check_circle_outline,
+                    color: Color(0xffFFDB8F),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.access_time, size: 14, color: Color(0xff9B8A7E)),
-                      const SizedBox(width: 4),
                       Text(
-                        task.time,
-                        style: const TextStyle(color: Color(0xff9B8A7E), fontSize: 13),
+                        task.title,
+                        style: TextStyle(
+                          decoration: isDone ? TextDecoration.lineThrough : TextDecoration.none,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          const Icon(Icons.access_time, size: 14, color: Color(0xff9B8A7E)),
+                          const SizedBox(width: 4),
+                          Text(
+                            task.time,
+                            style: const TextStyle(color: Color(0xff9B8A7E), fontSize: 13),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
           GestureDetector(
             onTap: () => _toggleTodayTask(task),
