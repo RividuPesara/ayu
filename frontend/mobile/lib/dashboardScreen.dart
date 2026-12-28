@@ -19,6 +19,8 @@ import 'Todo List/task_service.dart';
 import 'Companion/companionInviteScreen.dart';
 import 'Donation/donationEntryScreen.dart';
 import 'videoRecommendations.dart';
+import 'package:mobile_app/core/localization/app_localizations.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
@@ -32,7 +34,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
   int _selectedIndex = 0;
 
   bool _isLoading = true;
-  String _quote = '';
+  String _quoteKey = '';
   String _fullName = '';
   String? _avatarUrl;
   bool _avatarLoadError = false;
@@ -44,7 +46,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
     final cache = DashboardCache.instance;
     _fullName = cache.fullName;
     _avatarUrl = cache.avatarUrl;
-    _quote = cache.quote;
+    _quoteKey = cache.quoteKey;
     _todayMeds = List.from(cache.todayMeds);
     _todayTasks = List.from(cache.todayTasks);
     _isLoading = false;
@@ -141,7 +143,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
   void _initNeedCards() {
     needCards = [
     {
-      "title": "Chatbot",
+      "titleKey": "dash.card.chatbot",
       "image": "assets/dashboard/chatbot.png",
       "color": Color(0xff926247),
       "icon": Icons.favorite_outline,
@@ -153,7 +155,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
       },
     },
     {
-      "title": "Mood\nJournal",
+      "titleKey": "dash.card.moodJournal",
       "image": "assets/dashboard/mood_journal.png",
       "color": Color(0xffFFCE5C),
       "icon": Icons.favorite_outline,
@@ -167,7 +169,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
       },
     },
     {
-      "title": "To-Do List",
+      "titleKey": "dash.card.todo",
       "image": "assets/dashboard/to_do_list.png",
       "color": Color(0xffFFDB8F),
       "icon": Icons.description_outlined,
@@ -179,7 +181,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
       },
     },
     {
-      "title": "Tracking\nSystem",
+      "titleKey": "dash.card.tracking",
       "image": "assets/dashboard/tracking_system.png",
       "color": Color(0xffB4C48D),
       "icon": Icons.favorite_outline,
@@ -191,7 +193,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
       },
     },
     {
-      "title": "Connect\nCompanion",
+      "titleKey": "dash.card.companion",
       "image": "assets/dashboard/connect_companion.png",
       "color": Color(0xff9BB068),
       "icon": Icons.people_outline,
@@ -205,7 +207,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
       },
     },
     {
-      "title": "Donation\nRequest",
+      "titleKey": "dash.card.donation",
       "image": "assets/dashboard/donation_request.png",
       "color": Color(0xff7D944D),
       "icon": Icons.volunteer_activism_outlined,
@@ -219,7 +221,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
       },
     },
     {
-      "title": "Video\nRecommend",
+      "titleKey": "dash.card.video",
       "image": "assets/dashboard/mood_journal.png",
       "color": Color(0xff5C7AA0),
       "icon": Icons.play_circle_outline,
@@ -233,7 +235,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
       },
     },
     {
-      "title": "Community\nGroup Chat",
+      "titleKey": "dash.card.community",
       "image": "assets/dashboard/community_chat.png",
       "color": Color(0xff7B6BA8),
       "icon": Icons.mood_bad_outlined,
@@ -245,7 +247,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
       },
     },
     {
-      "title": "Connect With\na Doctor",
+      "titleKey": "dash.card.doctor",
       "image": "assets/dashboard/connect_doctor.png",
       "color": Color(0xffCBC2FF),
       "icon": Icons.mood_bad_outlined,
@@ -274,8 +276,9 @@ class _DashboardState extends State<Dashboard> with RouteAware {
 
     return Scaffold(
       backgroundColor: const Color(0xffF7F7F7),
-
+      extendBody: true,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Expanded(
@@ -357,15 +360,21 @@ class _DashboardState extends State<Dashboard> with RouteAware {
 
                           const SizedBox(width: 10),
 
-                          Text(
-                            _fullName.isEmpty
-                                ? 'Hi there!'
-                                : 'Hi there, ${_fullName.split(' ').first}!',
-                            style: const TextStyle(
-                              fontSize: 35,
-                              color: Color(0xff4B3425),
-                              fontWeight: FontWeight.w600,
+                          Expanded(
+                            child: ShrinkToFit(
+                            child: Text(
+                              _fullName.isEmpty
+                                ? context.t('dash.greetingAnon')
+                                : context.t('dash.greetingNamed', {
+                                    'name': _fullName.split(' ').first,
+                                  }),
+                              style: const TextStyle(
+                                fontSize: 35,
+                                color: Color(0xff4B3425),
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
+                          ),
                           ),
                         ],
                       ),
@@ -391,7 +400,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
                                 ),
                                 SizedBox(width: 5),
                                 Text(
-                                  "Quote of the day",
+                                  context.t('dash.quoteOfDay'),
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 16,
@@ -404,7 +413,9 @@ class _DashboardState extends State<Dashboard> with RouteAware {
                             SizedBox(height: 3),
 
                             Text(
-                              _quote.isEmpty ? 'Loading...' : _quote,
+                              _quoteKey.isEmpty
+                                  ? context.t('common.loading')
+                                  : context.t(_quoteKey),
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -418,8 +429,8 @@ class _DashboardState extends State<Dashboard> with RouteAware {
                       const SizedBox(height: 25),
 
                       // Everything you need
-                      const Text(
-                        "Everything You Need",
+                      Text(
+                        context.t('dash.everythingYouNeed'),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 20,
@@ -431,30 +442,34 @@ class _DashboardState extends State<Dashboard> with RouteAware {
 
                       SizedBox(
                         height: 220,
-                        child: PageView.builder(
-                          controller: PageController(
-                            viewportFraction: 0.5,
-                            initialPage: 0,
+                        child: BleedRight(
+                          margin: 18,
+                          builder: (context, innerFraction) => PageView.builder(
+                            padEnds: false,
+                            controller: PageController(
+                              viewportFraction: 0.5 * innerFraction,
+                              initialPage: 0,
+                            ),
+                            onPageChanged: (index) {
+                              setState(() {
+                                _currentPage = index % needCards.length;
+                              });
+                            },
+                            itemBuilder: (context, index) {
+                              final item = needCards[index % needCards.length];
+  
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 10),
+                                child: buildNeedCard(
+                                context.t(item["titleKey"] as String),
+                                  item["image"],
+                                  item["color"],
+                                  item["icon"],
+                                  item["onTap"] as Function(BuildContext),
+                                ),
+                              );
+                            },
                           ),
-                          onPageChanged: (index) {
-                            setState(() {
-                              _currentPage = index % needCards.length;
-                            });
-                          },
-                          itemBuilder: (context, index) {
-                            final item = needCards[index % needCards.length];
-
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 10),
-                              child: buildNeedCard(
-                                item["title"],
-                                item["image"],
-                                item["color"],
-                                item["icon"],
-                                item["onTap"] as Function(BuildContext),
-                              ),
-                            );
-                          },
                         ),
                       ),
 
@@ -485,12 +500,16 @@ class _DashboardState extends State<Dashboard> with RouteAware {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            "Your Plans For Today",
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xff4B3425),
+                          Flexible(
+                            child: ShrinkToFit(
+                              child: Text(
+                                context.t('dash.plansForToday'),
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xff4B3425),
+                                ),
+                              ),
                             ),
                           ),
                           GestureDetector(
@@ -500,8 +519,8 @@ class _DashboardState extends State<Dashboard> with RouteAware {
                                 builder: (_) => const TrackerScreen(),
                               ),
                             ),
-                            child: const Text(
-                              "See All",
+                            child: Text(
+                              context.t('common.seeAll'),
                               style: TextStyle(
                                 fontSize: 15,
                                 color: Color(0xff936949),
@@ -534,10 +553,10 @@ class _DashboardState extends State<Dashboard> with RouteAware {
                               .where((t) => !t.isDone && t.time.compareTo(nowStr) >= 0)
                               .toList();
                           if (visibleMeds.isEmpty && visibleTasks.isEmpty) {
-                            return const Padding(
+                            return Padding(
                               padding: EdgeInsets.symmetric(vertical: 8),
                               child: Text(
-                                'No plans for today.',
+                                context.t('dash.noPlans'),
                                 style: TextStyle(color: Color(0xff9B8A7E)),
                               ),
                             );
@@ -557,12 +576,16 @@ class _DashboardState extends State<Dashboard> with RouteAware {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            "Mindful Resources",
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 20,
-                              color: Color(0xff4B3425),
+                          Flexible(
+                            child: ShrinkToFit(
+                              child: Text(
+                                context.t('dash.mindfulResources'),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 20,
+                                  color: Color(0xff4B3425),
+                                ),
+                              ),
                             ),
                           ),
 
@@ -575,8 +598,8 @@ class _DashboardState extends State<Dashboard> with RouteAware {
                                 ),
                               );
                             },
-                            child: const Text(
-                              "See All",
+                            child: Text(
+                              context.t('common.seeAll'),
                               style: TextStyle(
                                 fontSize: 15,
                                 color: Color(0xff936949),
@@ -598,6 +621,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
                           }
                           return SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
+                            clipBehavior: Clip.none,
                             child: Row(
                               children: articles.asMap().entries.map((entry) {
                                 final index = entry.key;
@@ -630,7 +654,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
                         },
                       ),
 
-                      const SizedBox(height: 10),
+                      const NavBarSpace(),
                     ],
                   ),
                 ),
@@ -648,7 +672,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: Color(0xff2F2146),
+              color: Color(0x332F2146),
               blurRadius: 18,
               offset: Offset(0, 8),
             ),
@@ -670,8 +694,9 @@ class _DashboardState extends State<Dashboard> with RouteAware {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: SafeArea(
         top: false,
+        minimum: const EdgeInsets.only(bottom: 14),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Container(
             height: 68,
             decoration: BoxDecoration(
@@ -679,7 +704,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
               borderRadius: BorderRadius.circular(34),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xff2F2146),
+                  color: const Color(0x332F2146),
                   blurRadius: 18,
                   offset: const Offset(0, 8),
                 ),
@@ -779,7 +804,9 @@ class _DashboardState extends State<Dashboard> with RouteAware {
               children: [
                 Icon(icon, color: Colors.white),
                 const SizedBox(width: 7),
-                Text(title, style: const TextStyle(color: Colors.white)),
+                Expanded(
+                  child: Text(title, style: const TextStyle(color: Colors.white)),
+                ),
               ],
             ),
             Expanded(child: Image.asset(image)),
@@ -830,38 +857,42 @@ class _DashboardState extends State<Dashboard> with RouteAware {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: const Color(0xffF2F5EB),
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: Icon(
-                  item.type == 'Injection'
-                      ? Icons.vaccines_outlined
-                      : Icons.medication_outlined,
-                  color: const Color(0xff9BB068),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.name,
-                    style: TextStyle(
-                      decoration: isTaken
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
-                    ),
+          Expanded(
+            child: Row(
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: const Color(0xffF2F5EB),
+                    borderRadius: BorderRadius.circular(25),
                   ),
-                  Text(item.scheduledTime),
-                ],
-              ),
-            ],
+                  child: Icon(
+                    item.type == 'Injection'
+                        ? Icons.vaccines_outlined
+                        : Icons.medication_outlined,
+                    color: const Color(0xff9BB068),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.name,
+                        style: TextStyle(
+                          decoration: isTaken
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
+                        ),
+                      ),
+                      Text(item.scheduledTime),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           GestureDetector(
             onTap: isTaken ? null : () => _markTaken(item),
@@ -927,43 +958,47 @@ class _DashboardState extends State<Dashboard> with RouteAware {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: const Color(0xffFFF3D4),
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: const Icon(
-                  Icons.check_circle_outline,
-                  color: Color(0xffFFDB8F),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    task.title,
-                    style: TextStyle(
-                      decoration: isDone ? TextDecoration.lineThrough : TextDecoration.none,
-                    ),
+          Expanded(
+            child: Row(
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: const Color(0xffFFF3D4),
+                    borderRadius: BorderRadius.circular(25),
                   ),
-                  Row(
+                  child: const Icon(
+                    Icons.check_circle_outline,
+                    color: Color(0xffFFDB8F),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.access_time, size: 14, color: Color(0xff9B8A7E)),
-                      const SizedBox(width: 4),
                       Text(
-                        task.time,
-                        style: const TextStyle(color: Color(0xff9B8A7E), fontSize: 13),
+                        task.title,
+                        style: TextStyle(
+                          decoration: isDone ? TextDecoration.lineThrough : TextDecoration.none,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          const Icon(Icons.access_time, size: 14, color: Color(0xff9B8A7E)),
+                          const SizedBox(width: 4),
+                          Text(
+                            task.time,
+                            style: const TextStyle(color: Color(0xff9B8A7E), fontSize: 13),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
           GestureDetector(
             onTap: () => _toggleTodayTask(task),

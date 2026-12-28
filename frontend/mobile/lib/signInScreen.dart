@@ -1,10 +1,15 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mobile_app/Login%20Section/loginScreen.dart';
 import 'package:mobile_app/Login%20Section/termsOfServices.dart';
 import 'package:mobile_app/Login%20Section/privacyPolicy.dart';
+import 'package:mobile_app/core/localization/app_localizations.dart';
+import 'package:mobile_app/core/theme/app_typography.dart';
+import 'package:mobile_app/core/localization/language_selector.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 class SignInScreen extends StatelessWidget {
   const SignInScreen({super.key});
@@ -25,6 +30,9 @@ class SignInScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
+
     return Scaffold(
       backgroundColor: const Color(0xFFEDE7F6),
       body: Stack(
@@ -35,7 +43,7 @@ class SignInScreen extends StatelessWidget {
             right: -20,
             child: Image.asset(
               'assets/signin.jpeg',
-              height: MediaQuery.of(context).size.height * 0.72,
+              height: math.max(size.height * 0.72, (size.width - 9) * 613 / 375),
               fit: BoxFit.contain,
             ),
           ),
@@ -48,11 +56,11 @@ class SignInScreen extends StatelessWidget {
               clipper: TopArcClipper(),
               child: Container(
                 width: double.infinity,
-                height: MediaQuery.of(context).size.height * 0.50,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 48,
+                constraints: BoxConstraints(
+                  minHeight: size.height * 0.50,
                 ),
+                // the panel hangs 50 below the screen edge
+                padding: EdgeInsets.fromLTRB(24, 48, 24, 58 + safeBottom),
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   boxShadow: [
@@ -67,30 +75,37 @@ class SignInScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Language switch lives here too: a Sinhala speaker needs
+                    // it before they have an account to open settings with.
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: SizedBox(
+                        width: 190,
+                        child: LanguageSelector(showLabel: false),
+                      ),
+                    ),
+
                     // Title
                     RichText(
                       textAlign: TextAlign.center,
                       text: TextSpan(
-                        style: GoogleFonts.urbanist(
+                        style: urbanist(
                           fontSize: 24,
                           fontWeight: FontWeight.w800,
                           color: Color(0xFF4B3425),
                         ),
                         children: [
-                          const TextSpan(
-                            text:
-                                "\nLet's get you started! How would you like to ",
+                          TextSpan(text: context.t('signIn.titlePrefix')),
+                          TextSpan(
+                            text: context.t('signIn.titleHighlight'),
+                            style: const TextStyle(color: Color(0xFF9BB068)),
                           ),
-                          const TextSpan(
-                            text: "sign in",
-                            style: TextStyle(color: Color(0xFF9BB068)),
-                          ),
-                          const TextSpan(text: "?"),
+                          TextSpan(text: context.t('signIn.titleSuffix')),
                         ],
                       ),
                     ),
 
-                    const SizedBox(height: 28),
+                    SizedBox(height: fitHeight(context, 28)),
 
                     // Google Button
                     SizedBox(
@@ -104,34 +119,37 @@ class SignInScreen extends StatelessWidget {
                           ),
                         ),
                         onPressed: () {},
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SvgPicture.asset(
-                              'assets/google.svg',
-                              height: 20,
-                              width: 20,
-                              fit: BoxFit.contain,
-                              colorFilter: const ColorFilter.mode(
-                                Colors.white,
-                                BlendMode.srcIn,
+                        child: ShrinkToFit(
+                          alignment: Alignment.center,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SvgPicture.asset(
+                                'assets/google.svg',
+                                height: 20,
+                                width: 20,
+                                fit: BoxFit.contain,
+                                colorFilter: const ColorFilter.mode(
+                                  Colors.white,
+                                  BlendMode.srcIn,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              "Continue with Google",
-                              style: GoogleFonts.urbanist(
-                                fontSize: 18,
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
+                              const SizedBox(width: 10),
+                              Text(
+                              context.t('signIn.google'),
+                              style: urbanist(
+                                  fontSize: 18,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
 
-                    const SizedBox(height: 17),
+                    SizedBox(height: fitHeight(context, 17, min: 0.7)),
 
                     // Email Button
                     SizedBox(
@@ -153,48 +171,49 @@ class SignInScreen extends StatelessWidget {
                             ),
                           );
                         },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SvgPicture.asset(
-                              'assets/email.svg',
-                              height: 20,
-                              width: 20,
-                              fit: BoxFit.contain,
-                              colorFilter: const ColorFilter.mode(
-                                Color(0xFF4B3425),
-                                BlendMode.srcIn,
+                        child: ShrinkToFit(
+                          alignment: Alignment.center,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SvgPicture.asset(
+                                'assets/email.svg',
+                                height: 20,
+                                width: 20,
+                                fit: BoxFit.contain,
+                                colorFilter: const ColorFilter.mode(
+                                  Color(0xFF4B3425),
+                                  BlendMode.srcIn,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              "Continue with Email",
-                              style: GoogleFonts.urbanist(
-                                fontSize: 18,
-                                color: Color(0xFF4B3425),
-                                fontWeight: FontWeight.w700,
+                              const SizedBox(width: 10),
+                              Text(
+                              context.t('signIn.email'),
+                              style: urbanist(
+                                  fontSize: 18,
+                                  color: Color(0xFF4B3425),
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
 
-                    const SizedBox(height: 45),
+                    SizedBox(height: fitHeight(context, 45)),
 
                     RichText(
                       textAlign: TextAlign.center,
                       text: TextSpan(
-                        style: GoogleFonts.urbanist(
+                        style: urbanist(
                           fontSize: 20,
                           color: Color(0xFF4B3425),
                         ),
                         children: [
-                          const TextSpan(
-                            text: "By continuing, you agree to\nour ",
-                          ),
+                          TextSpan(text: context.t('signIn.legalPrefix')),
                           TextSpan(
-                            text: "Terms of Service",
+                            text: context.t('signIn.terms'),
                             style: const TextStyle(
                               color: Color(0xFF7152FF),
                               fontWeight: FontWeight.w600,
@@ -203,9 +222,9 @@ class SignInScreen extends StatelessWidget {
                             recognizer: TapGestureRecognizer()
                               ..onTap = () => _openTerms(context),
                           ),
-                          const TextSpan(text: " and "),
+                          TextSpan(text: context.t('signIn.legalAnd')),
                           TextSpan(
-                            text: "Privacy Policy",
+                            text: context.t('signIn.privacy'),
                             style: const TextStyle(
                               color: Color(0xFF7152FF),
                               fontWeight: FontWeight.w600,
@@ -214,6 +233,7 @@ class SignInScreen extends StatelessWidget {
                             recognizer: TapGestureRecognizer()
                               ..onTap = () => _openPrivacy(context),
                           ),
+                          TextSpan(text: context.t('signIn.legalSuffix')),
                         ],
                       ),
                     ),

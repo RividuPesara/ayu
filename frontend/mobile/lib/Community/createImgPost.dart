@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_app/Community/community_service.dart';
+import 'package:mobile_app/core/localization/app_localizations.dart';
 
 class CreateImgPostScreen extends StatefulWidget {
   const CreateImgPostScreen({super.key});
@@ -98,8 +100,8 @@ class _CreateImgPostScreenState extends State<CreateImgPostScreen> {
                       padding: EdgeInsets.zero,
                       minimumSize: const Size(60, 36),
                     ),
-                    child: const Text(
-                      "Cancel",
+                    child: Text(
+                      context.t('common.cancel'),
                       style: TextStyle(
                         color: purple,
                         fontSize: 19,
@@ -107,42 +109,45 @@ class _CreateImgPostScreenState extends State<CreateImgPostScreen> {
                     ),
                   ),
 
-                  const Spacer(),
-
-                  SizedBox(
-                    height: 42,
-                    child: ElevatedButton(
-                      onPressed: isEnabled && !isPosting ? _handlePost : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: purple,
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(22),
-                        ),
-                      ).copyWith(
-                        backgroundColor:
-                        WidgetStateProperty.resolveWith((states) {
-                          if (states.contains(WidgetState.disabled)) {
-                            return purple.withOpacity(0.4);
-                          }
-                          return purple;
-                        }),
-                      ),
-                      child: isPosting
-                          ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                          : const Text(
-                        "Post",
-                        style: TextStyle(
-                          fontSize: 19,
-                          color: Colors.white,
+                  Expanded(
+                    child: ShrinkToFit(
+                      alignment: Alignment.centerRight,
+                      child: SizedBox(
+                        height: 42,
+                        child: ElevatedButton(
+                          onPressed: isEnabled && !isPosting ? _handlePost : null,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: purple,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(22),
+                            ),
+                          ).copyWith(
+                            backgroundColor:
+                            WidgetStateProperty.resolveWith((states) {
+                              if (states.contains(WidgetState.disabled)) {
+                                return purple.withOpacity(0.4);
+                              }
+                              return purple;
+                            }),
+                          ),
+                          child: isPosting
+                              ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                              : Text(
+                            context.t('community.post'),
+                            style: TextStyle(
+                              fontSize: 19,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -169,12 +174,12 @@ class _CreateImgPostScreenState extends State<CreateImgPostScreen> {
                   child: _image == null
                       ? Column(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
+                    children: [
                       Icon(Icons.add_photo_alternate_outlined,
                           size: 40, color: Colors.grey),
                       SizedBox(height: 8),
                       Text(
-                        "Add Photo",
+                        context.t('community.addPhoto'),
                         style: TextStyle(
                           color: Colors.grey,
                           fontSize: 20,
@@ -225,8 +230,8 @@ class _CreateImgPostScreenState extends State<CreateImgPostScreen> {
                         enabled: !isPosting,
                         maxLines: null,
                         keyboardType: TextInputType.multiline,
-                        decoration: const InputDecoration(
-                          hintText: "Write a caption...",
+                        decoration: InputDecoration(
+                          hintText: context.t('community.captionHint'),
                           hintStyle: TextStyle(
                             color: hintColor,
                             fontSize: 25,

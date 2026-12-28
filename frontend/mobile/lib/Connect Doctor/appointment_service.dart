@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
 import 'package:mobile_app/core/network/backend_connector.dart';
 
 class AppointmentSlotTime {
@@ -276,33 +277,7 @@ String _formatDisplayDate(String dateKey) {
     return dateKey;
   }
 
-  final date = DateTime(year, month, day);
-  final weekdayNames = [
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-  ];
-  final monthNames = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  final weekday = weekdayNames[date.weekday % 7];
-  final monthLabel = monthNames[date.month - 1];
-  return '${date.day} $monthLabel, $weekday';
+  return DateFormat('d MMM, EEEE').format(DateTime(year, month, day));
 }
 
 String _formatDisplayTime(String time) {

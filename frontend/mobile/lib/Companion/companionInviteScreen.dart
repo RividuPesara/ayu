@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 import 'package:mobile_app/Companion/companion_service.dart';
 import 'package:mobile_app/Companion/invitationSentScreen.dart';
 import 'package:mobile_app/Companion/sharingPrivacyScreen.dart';
+import 'package:mobile_app/core/localization/app_localizations.dart';
 
 class CompanionInviteScreen extends StatefulWidget {
   const CompanionInviteScreen({super.key});
@@ -53,7 +55,7 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
   Future<void> _sendInvite(String email) async {
     if (email.isEmpty || !email.contains('@')) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid email address.')),
+        SnackBar(content: Text(context.t('login.errInvalidEmail'))),
       );
       return;
     }
@@ -87,7 +89,7 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
       await _service.sendInvite(email);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invite resent successfully.')),
+        SnackBar(content: Text(context.t('comp.inviteResent'))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -106,7 +108,7 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Companion removed.')));
+      ).showSnackBar(SnackBar(content: Text(context.t('comp.removed'))));
       await _loadStatus();
     } catch (e) {
       if (!mounted) return;
@@ -122,14 +124,14 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove Companion?'),
-        content: const Text(
-          'This will unlink your companion. They will no longer have access to your data.',
+        title: Text(context.t('comp.removeTitle')),
+        content: Text(
+          context.t('comp.removeBody'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(context.t('common.cancel')),
           ),
           TextButton(
             onPressed: () {
@@ -137,7 +139,7 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
               _unlinkCompanion();
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Remove'),
+            child: Text(context.t('comp.remove')),
           ),
         ],
       ),
@@ -194,8 +196,8 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Text(
-                      'Companion',
+                    Text(
+                      context.t('comp.title'),
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w600,
@@ -220,8 +222,8 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
 
                 SizedBox(height: isKeyboardOpen ? 19 : 66),
 
-                const Text(
-                  'Build your circle',
+                Text(
+                  context.t('comp.buildCircle'),
                   style: TextStyle(
                     fontSize: 36,
                     fontWeight: FontWeight.w700,
@@ -232,10 +234,8 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
 
                 const SizedBox(height: 13),
 
-                const Text(
-                  'Experience the journey together. Pair\n'
-                  'with your partner to share insights and\n'
-                  'stay connected effortlessly.',
+                Text(
+                  context.t('comp.intro'),
                   style: TextStyle(
                     fontSize: 21,
                     height: 1.45,
@@ -263,8 +263,8 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        "PARTNER'S EMAIL",
+                      Text(
+                        context.t('comp.partnerEmail'),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
@@ -279,7 +279,7 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
                         decoration: InputDecoration(
-                          hintText: 'name@example.com',
+                          hintText: context.t('comp.emailHint'),
                           hintStyle: const TextStyle(
                             fontSize: 16,
                             color: Color(0xFF5F5650),
@@ -323,8 +323,8 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
                                     strokeWidth: 2.5,
                                   ),
                                 )
-                              : const Text(
-                                  'Send Invite',
+                              : Text(
+                                  context.t('comp.sendInvite'),
                                   style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w700,
@@ -351,132 +351,135 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
     final email = _companion?.email ?? '';
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: const Color(0xFFF5F1EF),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 23),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  InkWell(
-                    onTap: () => Navigator.pop(context),
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFF6B5A4A)),
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 28,
-                        color: _brown,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  const Text(
-                    'Companion',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF2B211C),
-                    ),
-                  ),
-                ],
-              ),
-
-              const Spacer(),
-
-              Center(
-                child: Column(
+        child: FillScroll(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 23),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 20),
+                Row(
                   children: [
-                    const CircleAvatar(
-                      radius: 48,
-                      backgroundColor: Color(0xFFD6CCBF),
-                      child: Icon(Icons.person, size: 48, color: _brown),
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      name,
-                      style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF2B211C),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      email,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: Color(0xFF6F6660),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF6C791),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Text(
-                        'AWAITING',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
+                    InkWell(
+                      onTap: () => Navigator.pop(context),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        width: 46,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: const Color(0xFF6B5A4A)),
+                        ),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 28,
                           color: _brown,
-                          letterSpacing: 0.5,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Waiting for your partner to join…',
-                      style: TextStyle(fontSize: 16, color: Color(0xFF6F6660)),
+                    const SizedBox(width: 10),
+                  Text(
+                    context.t('comp.title'),
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF2B211C),
+                      ),
                     ),
                   ],
                 ),
-              ),
-
-              const Spacer(),
-
-              _actionButton(label: 'Resend Invite', onPressed: _resendInvite),
-
-              const SizedBox(height: 12),
-
-              // Send to a different email
-              SizedBox(
-                width: double.infinity,
-                height: 53,
-                child: OutlinedButton(
-                  onPressed: () => setState(() {
-                    _viewState = 'none';
-                    _emailController.clear();
-                  }),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: _brown,
-                    side: const BorderSide(color: _brown),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
-                    ),
-                  ),
-                  child: const Text(
-                    'Send to a different email',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+  
+                const Spacer(),
+  
+                Center(
+                  child: Column(
+                    children: [
+                      const CircleAvatar(
+                        radius: 48,
+                        backgroundColor: Color(0xFFD6CCBF),
+                        child: Icon(Icons.person, size: 48, color: _brown),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        name,
+                        style: const TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2B211C),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        email,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: Color(0xFF6F6660),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF6C791),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      child: Text(
+                        context.t('comp.awaiting'),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: _brown,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    Text(
+                      context.t('comp.waitingPartner'),
+                        style: TextStyle(fontSize: 16, color: Color(0xFF6F6660)),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-
-              const SizedBox(height: 16),
-            ],
+  
+                const Spacer(),
+  
+              _actionButton(label: context.t('comp.resendInvite'), onPressed: _resendInvite),
+  
+                const SizedBox(height: 12),
+  
+                // Send to a different email
+                SizedBox(
+                  width: double.infinity,
+                  height: 53,
+                  child: OutlinedButton(
+                    onPressed: () => setState(() {
+                      _viewState = 'none';
+                      _emailController.clear();
+                    }),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _brown,
+                      side: const BorderSide(color: _brown),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                    ),
+                  child: Text(
+                    context.t('comp.sendDifferent'),
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+  
+                const SizedBox(height: 16),
+              ],
+            ),
           ),
         ),
       ),
@@ -491,6 +494,7 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
     final avatar = _companion?.avatar;
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: const Color(0xFFF5F1EF),
       body: SafeArea(
         child: Padding(
@@ -519,8 +523,8 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Text(
-                    'Companion',
+                  Text(
+                    context.t('comp.title'),
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w600,
@@ -572,8 +576,8 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
                         color: const Color(0xFFD6E8C8),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Text(
-                        'CONNECTED',
+                      child: Text(
+                        context.t('comp.connected'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
@@ -589,7 +593,7 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
               const Spacer(),
 
               _actionButton(
-                label: 'Privacy Settings',
+                label: context.t('comp.privacySettings'),
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -612,8 +616,8 @@ class _CompanionInviteScreenState extends State<CompanionInviteScreen> {
                       borderRadius: BorderRadius.circular(28),
                     ),
                   ),
-                  child: const Text(
-                    'Remove Companion',
+                  child: Text(
+                    context.t('comp.removeCompanion'),
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
                   ),
                 ),

@@ -1,8 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:mobile_app/core/theme/app_typography.dart';
+import 'package:mobile_app/core/localization/server_text.dart';
 import 'package:mobile_app/Mood Journal/journalEntryScreen.dart';
 import 'package:mobile_app/Mood Journal/mood_journal_service.dart';
+import 'package:mobile_app/core/localization/app_localizations.dart';
+import 'package:mobile_app/core/widgets/responsive.dart';
 
 const Color screenBg = Color(0xFFF4F4F4);
 const Color textDark = Color(0xFF4B3425);
@@ -27,6 +31,7 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
   final ScrollController _scrollController = ScrollController();
   final MoodJournalRepository _repository = MoodJournalRepository.instance;
 
+  // Sort sentinel ('Newest' | 'Oldest'); the label is translated at render.
   String selectedSort = 'Newest';
   bool _isLoading = true;
   bool _isLoadingMore = false;
@@ -164,7 +169,7 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not load more entries.')),
+        SnackBar(content: Text(context.t('past.loadMoreFailed'))),
       );
     } finally {
       if (mounted) {
@@ -192,7 +197,7 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
       Navigator.pop(context);
       _showJournalDialog(
         title: detail.title,
-        mood: detail.userMood.toUpperCase(),
+        mood: serverText(context, detail.userMood).toUpperCase(),
         entry: detail.content,
       );
     } catch (error) {
@@ -222,8 +227,8 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          title: const Text(
-            'Journal Details',
+          title: Text(
+            context.t('past.details'),
             style: TextStyle(
               color: textDark,
               fontSize: 20,
@@ -235,8 +240,8 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Title',
+                Text(
+                  context.t('past.title'),
                   style: TextStyle(
                     color: mutedText,
                     fontSize: 18,
@@ -253,8 +258,8 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  'Mood',
+                Text(
+                  context.t('past.mood'),
                   style: TextStyle(
                     color: mutedText,
                     fontSize: 20,
@@ -271,8 +276,8 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  'Entry',
+                Text(
+                  context.t('past.entry'),
                   style: TextStyle(
                     color: mutedText,
                     fontSize: 18,
@@ -295,8 +300,8 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text(
-                'Close',
+              child: Text(
+                context.t('common.close'),
                 style: TextStyle(
                   color: textDark,
                   fontSize: 15,
@@ -348,12 +353,12 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
   String _subtitleForEntry(JournalEntryItem entry) {
     final dt = entry.entryDate;
     if (dt == null) {
-      return 'Tap to read full journal';
+      return context.t('past.tapToRead');
     }
 
     final month = dt.month.toString().padLeft(2, '0');
     final day = dt.day.toString().padLeft(2, '0');
-    return '$day/$month • Tap to read full journal';
+    return context.t('past.tapToReadDated', {'day': day, 'month': month});
   }
 
   @override
@@ -414,8 +419,8 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
                               const SizedBox(width: 12),
                               Text(
                                 widget.isReadOnly
-                                    ? 'Patient\'s Entries'
-                                    : 'Your Entries',
+                                    ? context.t('past.patientEntries')
+                                    : context.t('past.yourEntries'),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 24,
@@ -425,31 +430,42 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
                               ),
                             ],
                           ),
-                          const Spacer(),
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              child: ShrinkToFit(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                      Center(
+                                        child: Text(
+                                          '$_activeDaysCount/365',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: fitHeight(context, 72),
+                                            fontWeight: FontWeight.w800,
+                                            height: 1,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 16),
                           Center(
-                            child: Text(
-                              '$_activeDaysCount/365',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 72,
-                                fontWeight: FontWeight.w800,
-                                height: 1,
+                                        child: Text(
+                              context.t('past.activeDays'),
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 23,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          const Center(
-                            child: Text(
-                              'Active journal days this year.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 23,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 175),
+                          SizedBox(height: fitHeight(context, 175)),
                         ],
                       ),
                     ),
@@ -477,13 +493,17 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
-                                'All Journals',
-                                style: TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w800,
-                                  color: textDark,
+                              Flexible(
+                                child: ShrinkToFit(
+                                child: Text(
+                                  context.t('past.allJournals'),
+                                  style: TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w800,
+                                    color: textDark,
+                                  ),
                                 ),
+                              ),
                               ),
                               _buildSortPill(),
                             ],
@@ -566,16 +586,16 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
               ),
             ),
             const SizedBox(height: 10),
-            TextButton(onPressed: _loadInitial, child: const Text('Retry')),
+            TextButton(onPressed: _loadInitial, child: Text(context.t('common.retry'))),
           ],
         ),
       );
     }
 
     if (_entries.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          'No journal entries yet.',
+          context.t('past.noEntries'),
           style: TextStyle(
             color: textDark,
             fontSize: 16,
@@ -595,6 +615,7 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
     return ListView.separated(
       controller: _scrollController,
       scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
       itemCount: itemCount,
       separatorBuilder: (_, __) => const SizedBox(width: 14),
       itemBuilder: (context, index) {
@@ -613,8 +634,8 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
           return Container(
             width: 120,
             alignment: Alignment.center,
-            child: const Text(
-              'Swipe for more',
+            child: Text(
+              context.t('past.swipeForMore'),
               textAlign: TextAlign.center,
               style: TextStyle(color: textDark, fontWeight: FontWeight.w700),
             ),
@@ -629,7 +650,9 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
           cardColor: cardColor,
           tagBg: tagBg,
           tagTextColor: cardColor,
-          moodText: 'MOOD: ${entry.userMood.toUpperCase()}',
+          moodText: context.t('past.moodCaps', {
+            'mood': serverText(context, entry.userMood).toUpperCase(),
+          }),
           title: entry.title,
           subtitle: _subtitleForEntry(entry),
           moodIcon: _iconForMood(entry.userMood),
@@ -642,6 +665,7 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
   Widget _buildJournalSkeleton() {
     return ListView.separated(
       scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
       itemCount: 4,
       separatorBuilder: (_, __) => const SizedBox(width: 14),
       itemBuilder: (context, index) {
@@ -654,13 +678,15 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                height: 170,
-                width: 200,
-                margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE3DAD3),
-                  borderRadius: BorderRadius.circular(14),
+              Flexible(
+                child: Container(
+                  height: 170,
+                  width: 200,
+                  margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE3DAD3),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
               ),
               Padding(
@@ -778,12 +804,12 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
             size: 18,
           ),
           borderRadius: BorderRadius.circular(14),
-          style: const TextStyle(
+          style: TextStyle(
             color: textDark,
             fontSize: 18,
             fontWeight: FontWeight.w700,
-          ),
-          items: const [
+          ).merge(context.isSinhala ? urbanist() : null),
+          items: [
             DropdownMenuItem(
               value: 'Newest',
               child: Row(
@@ -795,7 +821,7 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
                     color: textDark,
                   ),
                   SizedBox(width: 6),
-                  Text('Newest'),
+                  Text(context.t('past.newest')),
                 ],
               ),
             ),
@@ -810,7 +836,7 @@ class _PastJournalEntriesScreenState extends State<PastJournalEntriesScreen> {
                     color: textDark,
                   ),
                   SizedBox(width: 6),
-                  Text('Oldest'),
+                  Text(context.t('past.oldest')),
                 ],
               ),
             ),
@@ -864,17 +890,19 @@ class JournalCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              height: 170,
-              width: 200,
-              margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: cardColor,
-                borderRadius: BorderRadius.circular(14),
+            Flexible(
+              child: Container(
+                height: 170,
+                width: 200,
+                margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                alignment: Alignment.topLeft,
+                child: Icon(moodIcon, color: Colors.white, size: 22),
               ),
-              alignment: Alignment.topLeft,
-              child: Icon(moodIcon, color: Colors.white, size: 22),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
