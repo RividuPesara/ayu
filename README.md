@@ -9,18 +9,47 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Flutter-3.41.5-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter">
+  <img src="https://img.shields.io/badge/Flutter-3.44.0-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter">
   <img src="https://img.shields.io/badge/FastAPI-0.129.0-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
   <img src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js">
   <img src="https://img.shields.io/badge/Python-3.10-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
 </p>
 
+<p align="center">
+  <a href="https://github.com/RividuPesara/ayu/releases/latest"><img src="https://img.shields.io/github/v/release/RividuPesara/ayu?style=for-the-badge&label=Download%20APK&color=6B4FB3&logo=android&logoColor=white" alt="Download the latest APK"></a>
+</p>
+
 ---
 
-Ayu is a mental health and cancer support platform built for Sri Lankan patients. It combines an AI-powered chatbot, mood tracking, medication reminders, doctor consultations, and video recommendations into a single mobile app ,backed by two FastAPI services, a Next.js doctor dashboard, and a Next.js admin dashboard.
+Ayu is a mental health and cancer support platform built for Sri Lankan patients. It combines an AI-powered chatbot, mood tracking, medication reminders, doctor consultations, and video recommendations into a single mobile app, backed by two FastAPI services, a Next.js doctor dashboard, and a Next.js admin dashboard.
 
-Tested on **Pixel 9 Pro XL** · Flutter **3.41.5**
+The app is available in **English** and **සිංහල**.
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="25%"><img src="docs/images/1-support-through-cancer.png" alt="Support through cancer"></td>
+    <td width="25%"><img src="docs/images/2-all-in-one-place.png" alt="All you need in one place"></td>
+    <td width="25%"><img src="docs/images/3-ai-chat-and-voice.png" alt="AI chat and voice"></td>
+    <td width="25%"><img src="docs/images/4-mood-and-journal.png" alt="Mood check-in and journal"></td>
+  </tr>
+  <tr>
+    <td width="25%"><img src="docs/images/5-medicine-tasks-reminders.png" alt="Medicine, tasks and reminders"></td>
+    <td width="25%"><img src="docs/images/6-doctor-visits.png" alt="Doctor visits from home"></td>
+    <td width="25%"><img src="docs/images/7-companion-and-community.png" alt="Companion and community"></td>
+    <td width="25%"><img src="docs/images/8-videos-articles-donations.png" alt="Videos, articles and donations"></td>
+  </tr>
+</table>
+
+---
+
+## Download the app
+
+Get the latest Android APK from the [Releases page](https://github.com/RividuPesara/ayu/releases/latest), open it on your phone and allow installs from your browser or file manager if Android asks.
 
 ---
 
@@ -77,6 +106,11 @@ Tested on **Pixel 9 Pro XL** · Flutter **3.41.5**
       <b>Donations</b><br>
       <sub>Submit and track donation requests for treatment support.</sub>
     </td>
+    <td align="center" width="25%">
+      <img src="frontend/mobile/assets/logo.png" width="100"><br>
+      <b>Sinhala &amp; English</b><br>
+      <sub>Switch language on the sign in screen or in your profile. The app remembers your choice.</sub>
+    </td>
   </tr>
 </table>
 
@@ -116,12 +150,13 @@ Next.js web app for platform administrators.
 
 | Layer | Technology |
 |-------|-----------|
-| Mobile | Flutter 3.41.5 · Dart |
+| Mobile | Flutter 3.44.0 · Dart |
 | Main backend | FastAPI 0.129.0 · Python 3.10 · Uvicorn |
 | Admin backend | FastAPI · Python 3.10 (no Docker) |
 | AI / ML | Gemini 2.5 Flash Lite · ChromaDB · FastEmbed `all-MiniLM-L6-v2` · Scikit-learn · XGBoost |
 | LLM (video queries) | Ollama `gemma4:e4b-it-q8_0` |
 | Infrastructure | Nginx NJS · Docker Compose · Redis 7 |
+| LLM observability | Langfuse (optional) |
 | Auth | Firebase Auth · Firestore |
 | Media | Cloudinary · Firebase Storage |
 | Video calls | Zoom OAuth |
@@ -143,6 +178,7 @@ ayu/
 ├── nginx/                    # Nginx config + NJS uid-hash module
 ├── models/                   # ML model .pkl files
 ├── data/                     # Knowledge base + ChromaDB (not in git see below)
+├── docs/images/              # Images used in this README
 ├── notebooks/                # Jupyter notebooks for model training and experimentation
 │   ├── Sentiment Analysis.ipynb
 │   ├── Chatbot.ipynb
@@ -168,7 +204,7 @@ If you are setting up a fresh environment, the minimum you need is `cancer_knowl
 | Docker + Docker Compose | 24.x / v2 |
 | Python | 3.10 |
 | Node.js | 18+ |
-| Flutter + Dart SDK | 3.41.5 |
+| Flutter + Dart SDK | 3.44.0 |
 
 ---
 
@@ -267,6 +303,17 @@ flutter run
 
 ---
 
+## Releasing the mobile app
+
+Set the new `version` in `frontend/mobile/pubspec.yaml`, then push a tag that starts with `v`. GitHub Actions builds the APK and publishes it on the Releases page.
+
+```bash
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+---
+
 ## Environment variables
 
 ### `backend/.env`
@@ -304,6 +351,11 @@ SENDGRID_FROM_EMAIL=your-sender-email
 
 ZOOM_USER_ID=your-zoom-user-id
 
+# Optional LLM tracing, leave both keys out to turn it off
+LANGFUSE_PUBLIC_KEY=your-langfuse-public-key
+LANGFUSE_SECRET_KEY=your-langfuse-secret-key
+LANGFUSE_HOST=http://localhost:3000
+
 # Optional path overrides (defaults shown)
 MODEL_DIR=../models
 CHROMA_DB_DIR=../data/chroma_db
@@ -331,7 +383,7 @@ Both the chatbot and the video recommendation service support **Gemini** and **O
 |----------|---------|---------|
 | `CHATBOT_PROVIDER` | `gemini` or `ollama` | `gemini` |
 | `VIDEO_PROVIDER` | `gemini` or `ollama` | `ollama` |
-| `MODEL` | any Ollama model name | `gemma4:e4b-it-q8_0` |
+| `MODEL` | any Ollama model name | `qwen3.5:9b` |
 
 **Using Gemini for everything (no Ollama required):**
 ```env
@@ -360,7 +412,7 @@ The backend validates these settings at startup and will exit with a clear error
 | FastAPI | 0.129.0 |
 | Uvicorn | 0.41.0 |
 | Pydantic | 2.12.5 |
-| Flutter / Dart SDK | 3.41.5 |
+| Flutter / Dart SDK | 3.44.0 |
 | Next.js (doctor dashboard) | 16.1.7 |
 | Next.js (admin dashboard) | 16.2.1 |
 | React | 19.2.x |
